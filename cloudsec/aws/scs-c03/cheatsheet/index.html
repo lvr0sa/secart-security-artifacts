@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCS-C03 cheatsheet</title>
+<meta name="claude:search" content="A study guide and cheatsheet for the AWS Certified Security Specialty SCS-C03 exam. The six domains run from heaviest to lightest, with a line to remember per topic, decision tables, worked explanations and key points per domain. It includes KMS, IAM, SCP vs RCP, EC2 forensics and secret rotation, a glossary and exam traps. Black and white with a mint accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* SecArt design tokens. Rendered through Jinja: #b8f5d0 comes from the manifest theme. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#555,#a8a8a8);--mint:#b8f5d0;--tint:light-dark(#e6fbee,#10291b);--acc:light-dark(#0b0b0b,#b8f5d0);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f4f4f4,#121212);--ok:light-dark(#0a6b36,#7fe3a8);--no:light-dark(#a3231b,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* SecArt base: typography, layout, nav, and the shared components (hero, flow, tables, analogy, levels, details, examples, check). */
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,summary,th,dt{font-family:"Space Grotesk",Inter,sans-serif}h1,h2,h3{line-height:1.1;margin:0}h4{font-size:18px;margin:28px 0 8px}
+a{color:inherit}p{margin:10px 0;max-width:72ch}ul{padding-left:20px;margin:8px 0;max-width:76ch}li{margin:7px 0}
+code{overflow-wrap:anywhere;font:.88em ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre,.scroll{overflow-x:auto}pre{background:var(--soft);border-radius:10px;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;margin:10px 0}th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}thead th{border-bottom:2px solid var(--ink)}
+.grp th{padding-top:24px;font-size:17px;border-bottom:1px solid var(--ink)}
+td b,dd b{font-weight:600}.fix{background:var(--mint);color:#0b0b0b;padding:0 4px;border-radius:3px;font-weight:600}.fix code{background:none;padding:0}
+.qt,.how{color:var(--mut);font-size:14px}.lede{color:var(--mut);font-size:17px;margin:6px 0 0}
+button,.chips button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri,button[aria-pressed=true]{background:var(--mint);color:#0b0b0b;border-color:#0b0b0b}
+:focus-visible{outline:3px solid light-dark(#0a6b36,var(--mint));outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.hl{background:var(--mint);color:#0b0b0b;padding:clamp(22px,2.4vw,34px) max(5vw,16px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.ht{grid-column:1/-1;background:#0b0b0b;color:#fff;padding:clamp(18px,2vw,26px) max(5vw,16px)}
+.ht h1{font-size:clamp(26px,3.2vw,42px);text-wrap:balance}.ht p{margin:0;max-width:none}.ht .he{font:700 17px "Space Grotesk",sans-serif;color:var(--mint);margin-bottom:4px}.ht .hd{font-size:14px;color:#bdbdbd;margin-top:6px}
+h1{font-size:clamp(34px,5vw,52px)}.big{font:700 clamp(88px,10vw,132px)/.9 "Space Grotesk",sans-serif;letter-spacing:-.03em}.hl p{font-size:18px;line-height:1.5;max-width:40ch;margin:12px 0 0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;font-size:16px;line-height:1.4}.facts b{font-family:"Space Grotesk",sans-serif;font-size:24px;line-height:1.2;display:block}
+.hr{padding:clamp(22px,2.4vw,34px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;gap:10px}.hr h2{font-size:28px;margin-bottom:2px}.hr .bar span{font-size:17px}.hr .qt{font-size:14px;margin:4px 0 0}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:3px 12px;align-items:center;text-decoration:none}.bar:hover span{text-decoration:underline}.bar strong{font:700 22px/1.3 "Space Grotesk",sans-serif;text-align:end}
+.bar i{grid-column:1/-1;height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar em{display:block;height:100%;background:var(--mut)}.bar em.t{background:var(--acc)}
+.shell{display:grid;grid-template-columns:232px minmax(0,900px);gap:clamp(28px,4vw,64px);max-width:1260px;margin:0 auto;padding:0 max(3vw,16px)}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 8px 28px 4px;font-size:15px}
+nav a{display:block;text-decoration:none;padding:5px 8px;border-radius:6px}nav a:hover{background:var(--soft)}nav a.on{background:var(--mint);color:#0b0b0b}
+nav .m{font:700 16px "Space Grotesk",sans-serif;margin-top:8px}nav .s{padding-left:18px;color:var(--mut);font-size:14px}nav .s.on{color:#0b0b0b}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;border:1px solid var(--ink);border-radius:10px;padding:0 12px;white-space:nowrap}.tog input{width:18px;height:18px;accent-color:#0a6b36}
+.tog:has(:checked){background:var(--mint);color:#0b0b0b}
+section{padding:clamp(36px,5vw,64px) 0;border-bottom:2px solid var(--ink)}section:last-child{border:0}
+.sh{display:flex;gap:20px;align-items:flex-start}.sh h2{font-size:clamp(30px,4vw,44px)}.pc{flex:none;font:700 clamp(30px,4vw,44px)/1.1 "Space Grotesk",sans-serif;background:var(--mint);color:#0b0b0b;padding:0 10px;border-radius:8px}
+.topic{padding-top:48px}.tt{font-size:clamp(23px,2.6vw,28px);margin-bottom:12px;text-wrap:balance}section>.tt{margin-top:40px}
+.key{background:var(--tint);border-radius:10px;padding:14px 18px;font-size:17px;max-width:none}.key>b:first-child{font-family:"Space Grotesk",sans-serif;display:block;color:var(--ok)}
+.flow{list-style:none;counter-reset:n;padding:0;margin:16px 0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.flow>*{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}.flow b{display:block;font:700 17px "Space Grotesk",sans-serif;margin-bottom:2px}
+ol.flow:not(.plain)>li::before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 15px "Space Grotesk",sans-serif;margin-bottom:8px}
+.an,.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:14px 0}.an>div{background:var(--soft);border-radius:10px;padding:14px 16px}.an>div>b:first-child,.lv b{font:700 17px "Space Grotesk",sans-serif;display:block;margin-bottom:4px}
+.lv{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}.lv>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.lv .res{background:var(--mint);color:#0b0b0b}.lv .no{border:1px dashed var(--ink)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 28px}.g2 h3,.in h3{font-size:18px;margin:18px 0 8px}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:48px;padding:10px 0;font-weight:500;font-size:17px;line-height:1.35}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 24px/1 "Space Grotesk";flex:none}[open]>summary::after{content:"\2212"}
+.src summary{justify-content:flex-start;font:14px Inter,sans-serif;color:var(--mut);min-height:44px}.src summary::after{font-size:18px}.src p{font-size:14px;margin-top:0}
+details.deep,.ex{border-top:1px solid var(--line)}details.deep+.src,.ex:last-of-type{border-top:1px solid var(--line)}.in{padding-bottom:18px}h4.deep{margin-top:36px}
+.tag{display:inline-block;font:600 13px Inter,sans-serif;padding:2px 9px;border-radius:12px;border:1px solid var(--ink);margin-right:10px}.tag.r{background:var(--mint);color:#0b0b0b}.ex summary{justify-content:flex-start}.ex summary::after{margin-left:auto}
+.check details{border-top:1px solid var(--line)}.check summary{font-family:Inter,sans-serif;font-size:16px;font-weight:400}.check details p{margin:0 0 16px}
+.check{background:var(--soft);border-radius:14px;padding:20px;margin-top:48px}.check h3{font-size:22px}.how{margin:4px 0 8px}
+.cbar{display:flex;justify-content:flex-end;margin:8px 0 -2px}.cbar button{font-size:14px;padding:6px 14px}
+@media(max-width:1000px){.shell{display:block}nav{display:flex;gap:6px;max-height:none;overflow-x:auto;background:var(--bg);z-index:5;margin:0 calc(-1*max(3vw,16px));padding:8px max(3vw,16px);border-bottom:1px solid var(--line)}nav div,.tog{flex:none}nav .s{display:none}nav .m{margin:0;padding:10px 12px;white-space:nowrap}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.2em;margin-inline-start:-7.6em;white-space:normal;font-weight:600;font-size:14px}.stack td:empty{display:none}.stack .grp{padding-bottom:0}.sh{gap:12px}}
+@media(max-width:600px){ol.flow:not(.plain)>li{position:relative;padding-left:54px}ol.flow:not(.plain)>li::before{position:absolute;left:14px;top:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Cheatsheet-only: traps, glossary, Quick review. */
+.tg{margin-top:36px}.tg h3{font-size:22px;border-bottom:2px solid var(--ink);padding-bottom:8px}dl{margin:0}.tg dl{columns:2 320px;column-gap:36px}dt{font-weight:700;font-size:17px;line-height:1.3;padding-top:16px;break-after:avoid}dd{margin:4px 0 0;break-inside:avoid}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 36px;margin:16px 0 28px}
+body.q :is(.deep,.check,.src,pre,.cbar,.look,#start,#words,.topic>ul,.topic>p:not(.key),h4:has(+ul)){display:none}body.q .topic{padding-top:32px}
+p.tight{margin:12px 0 0}body.q .noq{display:none}
+.rk,.rk ul{list-style:none;margin:0;padding:0;max-width:none}.rk{margin:18px 0;border-top:2px solid var(--ink)}.rk>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);gap:12px 36px;margin:0;padding:20px 0;border-bottom:1px solid var(--line)}
+.rh p{margin:0;font-size:15px;line-height:1.5;color:var(--mut)}.rh .rt{color:var(--ink);margin-bottom:6px}.rt .tag{display:table;margin:0 0 8px}.rt b{font:700 19px/1.25 "Space Grotesk",sans-serif}
+.rk ul>li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 16px;margin:0;padding:7px 0;font-size:15px;line-height:1.45}.rk ul>li:first-child{padding-top:2px}.rk ul>li+li{border-top:1px solid var(--line)}.rk ul b{font-weight:600}.rk ul span{color:var(--mut)}
+@media(max-width:700px){.rk>li{grid-template-columns:minmax(0,1fr)}.rk ul>li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero"><div class="ht"><div><p class="he">SCS-C03 cheatsheet</p><h1>AWS Certified Security - Specialty</h1><p class="hd">Unofficial study notes. Not affiliated with or endorsed by AWS.</p></div></div>
+<div class="hl"><div><div class="big">56%</div><p>of the score is IAM, data protection and infrastructure. Start there, and with KMS above all.</p></div>
+<div class="facts"><div><b>65 Qs</b>50 scored + 15 unscored</div><div><b>170 min</b>about 2.6 min each</div><div><b>750</b>to pass, of 1,000</div><div><b>$300</b>exam fee</div></div></div>
+<div class="hr"><h2>Study in this order</h2><a class="bar" href="#iam"><span>IAM</span><strong>20%</strong><i><em class="t" style="width:100%"></em></i></a><a class="bar" href="#data"><span>Data protection</span><strong>18%</strong><i><em class="t" style="width:90%"></em></i></a><a class="bar" href="#infra"><span>Infrastructure</span><strong>18%</strong><i><em class="t" style="width:90%"></em></i></a><a class="bar" href="#detect"><span>Detection</span><strong>16%</strong><i><em style="width:80%"></em></i></a><a class="bar" href="#ir"><span>Incident response</span><strong>14%</strong><i><em style="width:70%"></em></i></a><a class="bar" href="#gov"><span>Governance</span><strong>14%</strong><i><em style="width:70%"></em></i></a><p class="qt">Question types: multiple choice, multiple response, ordering and matching. You pass on the total, not per domain.</p></div></header><div class="shell"><nav id="nav" aria-label="Sections"><label class="tog"><input type="checkbox" id="quick"> Quick review</label><div><a class="m" href="#start">Start</a></div><div><a class="m" href="#iam">IAM</a><a class="s" href="#iam-eval">Request evaluation</a><a class="s" href="#guardrails">Four guardrails</a><a class="s" href="#scp-rcp">SCP vs RCP</a><a class="s" href="#condition-keys">Condition keys</a><a class="s" href="#identity-service">Identity services</a><a class="s" href="#s3-xacct">Cross-account S3</a><a class="s" href="#verified-access">Verified Access</a><a class="s" href="#passrole">PassRole</a></div><div><a class="m" href="#data">Data protection</a><a class="s" href="#kms">KMS keys</a><a class="s" href="#key-material">Key material</a><a class="s" href="#key-id">Key ID</a><a class="s" href="#separate-keys">Separate keys</a><a class="s" href="#s3-encryption">S3 encryption</a><a class="s" href="#secrets">Secrets and certificates</a><a class="s" href="#secret-rotation">Secret rotation</a></div><div><a class="m" href="#infra">Infrastructure</a><a class="s" href="#sg-nacl">SG vs NACL</a><a class="s" href="#edge">Edge and network</a><a class="s" href="#compute">Compute and access</a><a class="s" href="#genai">Generative AI</a><a class="s" href="#ssm-docs">SSM documents</a></div><div><a class="m" href="#detect">Detection</a><a class="s" href="#detect-services">Services</a><a class="s" href="#lambda-logs">Lambda logs</a></div><div><a class="m" href="#ir">Incident response</a><a class="s" href="#ir-runbook">EC2 runbook</a><a class="s" href="#ec2-forensics">EC2 forensics</a><a class="s" href="#ir-creds">Credentials</a><a class="s" href="#ir-prepare">Automate and prepare</a></div><div><a class="m" href="#gov">Governance</a><a class="s" href="#org-policies">Policy types</a><a class="s" href="#landing-zone">Landing zone and audit</a><a class="s" href="#cfn-protect">CloudFormation</a></div><div><a class="m" href="#traps">Traps</a></div><div><a class="m" href="#words">Words</a></div></nav><main>
+<section id="start"><header class="sh"><div><h2>How to use this page</h2></div></header>
+<ol class="flow"><li><b>Learn</b>Take one domain at a time, heaviest first. Each topic opens with one line to remember, then explains it.</li><li><b>Recall</b>Read the key points that close each domain, and explain each one in your own words before moving on.</li><li><b>Review</b>Turn on Quick review: it leaves only the key lines, steps and main tables. Finish with the traps.</li></ol><h3 class="tt">When the exam and today's AWS disagree</h3><p>AWS changes faster than the exam. The exam guide may still describe the earlier state of these services.</p><div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>What changed</th></tr></thead><tbody>
+<tr><td><b>Security Hub</b></td><td>Split in two: Security Hub CSPM (the original) and the new Security Hub, generally available since December 2025</td></tr>
+<tr><td><b>CodeGuru Security</b></td><td>Discontinued November 20, 2025. Replaced by Inspector Code Security and Q Developer</td></tr>
+<tr><td><b>Audit Manager</b></td><td>Closed to new customers since April 30, 2026. AWS points new users to Config conformance packs</td></tr>
+<tr><td><b>CloudTrail Lake</b></td><td>Closed to new customers since May 31, 2026. AWS points new users to CloudWatch</td></tr>
+<tr><td><b>SSE-C</b></td><td>Blocked by default on new buckets since April 2026</td></tr>
+</tbody></table></div></section><section id="iam"><header class="sh"><span class="pc">20%</span><div><h2>IAM</h2><p class="lede">The heaviest domain. Learn how one request is decided, then what each guardrail and identity service is for.</p></div></header>
+<article class="topic" id="iam-eval"><h3 class="tt">How a request gets a yes or a no</h3>
+<p class="key"><b>Remember</b> One explicit Deny ends it. Otherwise every guardrail must let the request through <em>and</em> some policy must grant it.</p><ol class="flow"><li><b>Explicit Deny</b>Any matching Deny in any policy ends it: denied.</li><li><b>RCP</b>Must allow, for the resource's account (member accounts only).</li><li><b>SCP</b>Must allow, for the caller's account (member accounts only).</li><li><b>Resource policy</b>An Allow can grant. In the same account, see the tricky part below.</li><li><b>Identity policy</b>An Allow grants, if nothing above already did.</li><li><b>Boundary</b>If set, must also allow.</li><li><b>Session policy</b>If passed, must also allow.</li></ol><p>This is the order AWS documents. Guardrails are the RCP, SCP, boundary and session policy. Grants are the identity-based and resource-based policies.</p><p><b>Across accounts, both sides must allow:</b> the resource policy in one account and the identity policy in the other.</p><details class="deep"><summary>The tricky part: resource policies in the same account</summary><div class="in">
+<div class="scroll"><table class="stack"><thead><tr><th>What the resource policy names</th><th>What happens</th></tr></thead><tbody>
+<tr><td>The IAM user, or the role <em>session</em></td><td>Its Allow can be enough on its own, even when the identity policy, boundary or session policy is silent.</td></tr>
+<tr><td>The <em>role</em> ARN</td><td>The boundary and session policy still limit it.</td></tr>
+<tr><td>KMS key policies and role trust policies</td><td>Exceptions: they must allow the principal themselves.</td></tr>
+</tbody></table></div></div></details></article><article class="topic" id="guardrails"><h3 class="tt">Four guardrails: they set a ceiling and never grant</h3>
+<p class="key"><b>Remember</b> Tell them apart by what they cap. SCP caps your <b>people</b>, RCP caps your <b>resources</b>, a boundary caps <b>one user or role</b>, a session policy caps <b>one session</b>.</p><div class="scroll"><table class="stack"><thead><tr><th>Guardrail</th><th>What it caps</th><th>Doesn't apply to</th><th>Use it for</th></tr></thead><tbody>
+<tr><td><b>SCP</b></td><td>What principals in member accounts can do, root user included</td><td>Management account, service-linked roles, principals from other organizations</td><td>Organization-wide limits on your own users and roles</td></tr>
+<tr><td><b>RCP</b></td><td>What anyone can do <em>to resources</em> in member accounts, including outside principals and root users</td><td>Management-account resources, service-linked roles, AWS managed KMS keys, services without RCP support</td><td>Keeping outside principals away from your data</td></tr>
+<tr><td><b>Permissions boundary</b></td><td>The most one user or role can do (not a group)</td><td>Groups</td><td>Letting developers create roles safely</td></tr>
+<tr><td><b>Session policy</b></td><td>One session. Passed at creation: <code>AssumeRole</code>, <code>AssumeRoleWithSAML</code>, <code>AssumeRoleWithWebIdentity</code>, <code>GetFederationToken</code></td><td>Anything outside that session</td><td>Narrowing a role for one task</td></tr>
+</tbody></table></div><p class="qt">RCPs support S3, KMS, STS, SQS, Secrets Manager, DynamoDB, ECR and about 90 services in all.</p></article><article class="topic" id="scp-rcp"><h3 class="tt">SCP vs RCP: the two sides of a request</h3>
+<p class="key"><b>Remember</b> An SCP limits the <b>caller</b>. An RCP limits the <b>thing being called</b>. Neither ever grants access.</p><div class="an"><div><b>SCP = the rule on staff badges</b>Limits what <em>your own people</em> can do, wherever they go. Visitors from other organizations don't carry your badge, so it doesn't affect them.</div><div><b>RCP = the rule on the door locks</b>Limits what <em>anyone</em> can do to the rooms you own, staff or visitor. Rooms in someone else's building aren't yours, so it doesn't affect them.</div></div><h4>What each one stops</h4><div class="scroll"><table class="stack"><thead><tr><th>Situation</th><th>SCP</th><th>RCP</th></tr></thead><tbody>
+<tr><td>Your employee copies data <b>to an attacker's bucket</b> in another org</td><td class="yes">Yes: your principal</td><td>No: not your resource</td></tr>
+<tr><td>An outsider reads <b>your bucket</b> through a generous bucket policy</td><td>No: not your principal</td><td class="yes">Yes: your resource</td></tr>
+<tr><td>Your employee stops CloudTrail in a member account</td><td class="yes">Yes</td><td>No: CloudTrail trails aren't covered by RCPs</td></tr>
+<tr><td>Anyone acting in the <b>management account</b></td><td>No</td><td>No</td></tr>
+</tbody></table></div><p class="tight">Row one is the <b>resource perimeter</b> ("our identities use only trusted resources"): an SCP or VPC endpoint policy checking <code>aws:ResourceOrgID</code>. Row two is the <b>identity perimeter</b> ("only trusted identities use our resources"): an RCP with <code>aws:PrincipalOrgID</code>, <code>aws:PrincipalIsAWSService</code> and <code>aws:SourceOrgID</code>.</p><h4>Side by side</h4><div class="scroll"><table class="stack"><thead><tr><th></th><th>SCP</th><th>RCP</th></tr></thead><tbody>
+<tr><td>Limits</td><td>Users and roles in member accounts</td><td>Resources in member accounts</td></tr>
+<tr><td>People from other orgs</td><td>Not affected</td><td class="yes">Affected: the reason RCPs exist</td></tr>
+<tr><td>Member account root user</td><td>Affected</td><td>Affected</td></tr>
+<tr><td>Exempt</td><td>Management account; service-linked roles</td><td>Management-account resources; service-linked roles; AWS managed KMS keys</td></tr>
+<tr><td>Coverage</td><td>All services, except a few tasks only the root user can do</td><td>Only services that support RCPs</td></tr>
+<tr><td>Direction</td><td>Outbound: what your principals call</td><td>Inbound: who calls your resources</td></tr>
+<tr><td><code>Principal</code> element</td><td>Not allowed</td><td>Required, and must be <code>"*"</code>; narrow it with conditions</td></tr>
+<tr><td>Exempt one resource</td><td><code>NotResource</code> in a Deny</td><td><code>NotResource</code> (<code>NotAction</code> and <code>NotPrincipal</code> aren't supported)</td></tr>
+<tr><td>Typical job</td><td>Restrict Regions, protect security tooling</td><td>Build a data perimeter that holds even when a bucket policy is too generous</td></tr>
+</tbody></table></div><details class="deep"><summary>How the two are checked, and how Allow and Deny behave</summary><div class="in">
+<p>The SCPs on the caller's account and the RCPs on the resource's account can only say "no" or "not blocking". An identity or resource policy must still say "allow". Both are inherited down the OU tree: a Deny at the root, any OU, or the account applies to everything below it. How Allow and Deny statements behave inside each policy type is next.</p><div class="scroll"><table class="stack"><thead><tr><th></th><th>SCP</th><th>RCP</th></tr></thead><tbody>
+<tr><td>Effects you can write</td><td><code>Allow</code> and <code>Deny</code></td><td><code>Deny</code> only</td></tr>
+<tr><td>Default policy</td><td><code>FullAWSAccess</code> (an Allow of everything) on every root, OU and account. You can replace it.</td><td><code>RCPFullAWSAccess</code> on every root, OU and account. You <b>can't</b> detach it.</td></tr>
+<tr><td>What an Allow does</td><td>Lets a permission <em>pass through</em> this level. Grants nothing on its own.</td><td>Only AWS's managed policy uses Allow, so nothing is blocked by default.</td></tr>
+<tr><td>Inheritance of Allow</td><td><b>Not inherited.</b> An Allow must exist at the root, every OU on the path, and the account itself.</td><td>Not relevant: the AWS Allow is attached everywhere.</td></tr>
+<tr><td>Inheritance of Deny</td><td>Inherited. A Deny anywhere above wins, whatever lower levels allow.</td><td>Same.</td></tr>
+<tr><td>Strategies possible</td><td>Deny list (default) or allow list</td><td>Deny list only</td></tr>
+</tbody></table></div></div></details><details class="deep"><summary>Allow lists: why an Allow must exist at every level</summary><div class="in">
+<div class="lv"><div><b>Root</b>FullAWSAccess</div><div><b>Workloads OU</b>Allow EC2, S3 only (FullAWSAccess removed)</div><div><b>Account B</b>FullAWSAccess</div><div class="res"><b>Result</b>Only EC2 and S3 can pass</div></div><div class="lv"><div class="no"><b>Root</b>FullAWSAccess removed, nothing else</div><div><b>Sandbox OU</b>Allow S3</div><div><b>Account A</b>FullAWSAccess</div><div class="res"><b>Result</b>Nothing passes: no Allow at the root</div></div><h3>Restricting Regions with an Allow instead of a Deny</h3><p>It works only if no other SCP <em>at the same level</em> allows everything. The rule that decides it: SCPs attached to the <b>same</b> root, OU or account are combined, so their Allows add up (OR). SCPs at <b>different</b> levels must each allow, so they narrow each other (AND).</p><div class="lv"><div><b>Workloads OU</b>FullAWSAccess <em>and</em> "Allow only eu-west-1, eu-central-1"</div><div class="res"><b>Result</b>Every Region passes: FullAWSAccess allows what your SCP leaves out</div></div><div class="lv"><div><b>Root</b>FullAWSAccess</div><div><b>Workloads OU</b>FullAWSAccess</div><div><b>Account B</b>"Allow only EU" (FullAWSAccess replaced)</div><div class="res"><b>Result</b>EU only: one narrow level is enough</div></div><ul><li>FullAWSAccess left on <em>higher</em> levels doesn't undo your allow list. Only one at the same level does.</li><li>Each root, OU and account must keep at least one SCP (up to <span class="fix">10 since May 2026</span>; older material says 5), so you <em>replace</em> FullAWSAccess rather than just detaching it.</li><li>With an Allow, anything you forget to list, including global services and services launched later, stops working. That's why AWS's own Region example, and Control Tower's Region deny control, use <code>Deny</code> + <code>NotAction</code> with FullAWSAccess left in place (the Deny example under "Policy examples").</li></ul></div></details><h4 class="deep">Policy examples</h4><div class="deep">
+<details class="ex"><summary><span class="tag">SCP</span>Allow list with conditions</summary><div class="in">
+<p>Attach this in place of FullAWSAccess on an OU. Only the listed services pass, and regional services only in two Regions. Anything not listed, including services AWS launches later, is implicitly denied. Since September 19, 2025, SCP Allow statements can also use <code>Condition</code>, <code>NotAction</code>, specific resource ARNs and <code>NotResource</code>. Before that, an Allow could only list actions on <code>"Resource": "*"</code>.</p><div class="cbar"><button type="button" data-c="p9">Copy</button></div>
+<pre id="p9">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;AllowGlobalServices&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: [&#34;iam:*&#34;, &#34;sts:*&#34;, &#34;organizations:Describe*&#34;, &#34;support:*&#34;],
+      &#34;Resource&#34;: &#34;*&#34;
+    },
+    {
+      &#34;Sid&#34;: &#34;AllowRegionalServicesInEU&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: [&#34;ec2:*&#34;, &#34;s3:*&#34;, &#34;rds:*&#34;, &#34;lambda:*&#34;, &#34;cloudwatch:*&#34;, &#34;logs:*&#34;, &#34;kms:*&#34;],
+      &#34;Resource&#34;: &#34;*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringEquals&#34;: { &#34;aws:RequestedRegion&#34;: [&#34;eu-west-1&#34;, &#34;eu-central-1&#34;] }
+      }
+    }
+  ]
+}</pre><ul><li>Global services go in their own unconditioned statement. IAM, Organizations and Support are handled in us-east-1, so a Region condition would block them. STS is there so its global endpoint keeps working.</li><li>AWS warns that Allow combined with <code>NotAction</code>, <code>NotResource</code> or specific resources can quietly open access as new services appear. Prefer Deny statements where you can.</li><li>Relying only on Allows and implicit denies can also go wrong when a broad Allow overlaps a narrow one. A Deny guardrail is more predictable.</li></ul></div></details><p class="qt">An allow list keeps new services blocked until you approve them. A Deny at the root or OU blocks an action everywhere below, whatever lower levels allow.</p><details class="ex"><summary><span class="tag">SCP</span>Keep workloads in approved Regions</summary><div class="in">
+<p>This caps every principal in the account to the approved Regions, administrators included. <code>NotAction</code> exempts global services that run through us-east-1, or you'd break them. The list here is shortened; AWS's published version exempts more global services.</p><div class="cbar"><button type="button" data-c="p1">Copy</button></div>
+<pre id="p1">{
+  &#34;Effect&#34;: &#34;Deny&#34;,
+  &#34;NotAction&#34;: [&#34;iam:*&#34;, &#34;organizations:*&#34;, &#34;sts:*&#34;, &#34;route53:*&#34;, &#34;cloudfront:*&#34;, &#34;support:*&#34;],
+  &#34;Resource&#34;: &#34;*&#34;,
+  &#34;Condition&#34;: {
+    &#34;StringNotEquals&#34;: { &#34;aws:RequestedRegion&#34;: [&#34;eu-west-1&#34;, &#34;eu-central-1&#34;] }
+  }
+}</pre></div></details><details class="ex"><summary><span class="tag">SCP</span>Stop anyone blinding your security tools</summary><div class="in">
+<p>An attacker who takes over an admin role in a member account still can't stop logging. The <code>aws:PrincipalArn</code> exception lets your security team manage the tools.</p><div class="cbar"><button type="button" data-c="p2">Copy</button></div>
+<pre id="p2">{
+  &#34;Effect&#34;: &#34;Deny&#34;,
+  &#34;Action&#34;: [
+    &#34;cloudtrail:StopLogging&#34;, &#34;cloudtrail:DeleteTrail&#34;,
+    &#34;guardduty:DeleteDetector&#34;, &#34;config:StopConfigurationRecorder&#34;
+  ],
+  &#34;Resource&#34;: &#34;*&#34;,
+  &#34;Condition&#34;: {
+    &#34;ArnNotLike&#34;: { &#34;aws:PrincipalArn&#34;: &#34;arn:aws:iam::*:role/SecurityAdmin&#34; }
+  }
+}</pre></div></details><details class="ex"><summary><span class="tag r">RCP</span>Only our organization can touch our data</summary><div class="in">
+<p>SCPs never see requests from outside principals. The RCP does, because the bucket is yours, so outsiders are denied whatever the bucket policy says. <code>aws:PrincipalIsAWSService</code> keeps AWS services such as CloudTrail working, since service principals belong to no organization. Add trusted third parties with <code>aws:PrincipalAccount</code>.</p><div class="cbar"><button type="button" data-c="p3">Copy</button></div>
+<pre id="p3">{
+  &#34;Effect&#34;: &#34;Deny&#34;,
+  &#34;Principal&#34;: &#34;*&#34;,
+  &#34;Action&#34;: [&#34;s3:*&#34;, &#34;sqs:*&#34;, &#34;kms:*&#34;, &#34;secretsmanager:*&#34;],
+  &#34;Resource&#34;: &#34;*&#34;,
+  &#34;Condition&#34;: {
+    &#34;StringNotEqualsIfExists&#34;: { &#34;aws:PrincipalOrgID&#34;: &#34;o-abc123&#34; },
+    &#34;BoolIfExists&#34;: { &#34;aws:PrincipalIsAWSService&#34;: &#34;false&#34; }
+  }
+}</pre></div></details><details class="ex"><summary><span class="tag r">RCP</span>Require TLS everywhere at once</summary><div class="in">
+<p>One statement replaces a deny-HTTP clause in thousands of bucket and queue policies, and covers resources created tomorrow.</p><div class="cbar"><button type="button" data-c="p4">Copy</button></div>
+<pre id="p4">{
+  &#34;Effect&#34;: &#34;Deny&#34;,
+  &#34;Principal&#34;: &#34;*&#34;,
+  &#34;Action&#34;: [&#34;s3:*&#34;, &#34;sqs:*&#34;, &#34;kms:*&#34;, &#34;secretsmanager:*&#34;, &#34;sts:*&#34;],
+  &#34;Resource&#34;: &#34;*&#34;,
+  &#34;Condition&#34;: { &#34;BoolIfExists&#34;: { &#34;aws:SecureTransport&#34;: &#34;false&#34; } }
+}</pre></div></details><p class="qt">Org ID, Regions and role names are examples. Test any Deny on one account before attaching it higher.</p><div class="an"><div><b>How conditions combine</b>Every condition in a statement must be true for the Deny to fire (AND). That includes two keys under one operator. Several values for one key are alternatives (OR). So each extra condition is an <em>escape hatch</em>: one false condition and the Deny is skipped.</div><div><b>Only real keys work</b>A made-up key is simply missing from the request. With <code>…IfExists</code> or a negated operator, a missing key counts as a match, so the condition does nothing, or the exemption silently fails. There is no <code>aws:ResourceArn</code> or <code>aws:ResourceIsAWSService</code>; exempt a resource with <code>NotResource</code>.</div></div><details class="ex"><summary><span class="tag r">RCP</span>Block outsiders from S3, except one partner role</summary><div class="in">
+<p>Buckets in member accounts refuse callers outside <code>o-xxxxxxxxxx</code>. The Deny fires only if all three hold: the caller is outside the org, isn't an AWS service, <em>and</em> isn't <code>ApprovedPartnerRole</code>. The partner still needs a bucket policy that grants it access; the RCP only stops blocking it.</p><div class="cbar"><button type="button" data-c="p5">Copy</button></div>
+<pre id="p5">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;DenyExternalAccessExceptApprovedPartner&#34;,
+      &#34;Effect&#34;: &#34;Deny&#34;,
+      &#34;Principal&#34;: &#34;*&#34;,
+      &#34;Action&#34;: &#34;s3:*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringNotEqualsIfExists&#34;: { &#34;aws:PrincipalOrgID&#34;: &#34;o-xxxxxxxxxx&#34; },
+        &#34;BoolIfExists&#34;: { &#34;aws:PrincipalIsAWSService&#34;: &#34;false&#34; },
+        &#34;ArnNotLikeIfExists&#34;: {
+          &#34;aws:PrincipalArn&#34;: &#34;arn:aws:iam::111122223333:role/ApprovedPartnerRole&#34;
+        }
+      }
+    }
+  ]
+}</pre></div></details><details class="ex"><summary><span class="tag">SCP</span>The flip side: stop your people using S3 buckets outside the org</summary><div class="in">
+<p>An SCP can't name a <code>Principal</code>, because it always applies to your own users and roles. So you can't block outsiders with one; you limit what <em>your</em> principals may reach instead. This is the resource perimeter. <b>Watch for</b> <code>aws:ResourceIsAWSService</code> in copied policies: it doesn't exist, so that line does nothing. This version exempts any of your roles tagged <code>dp:exclude:resource:s3 = true</code> (AWS's own data-perimeter pattern).</p><div class="cbar"><button type="button" data-c="p6">Copy</button></div>
+<pre id="p6">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;DenyOutboundExternalS3Access&#34;,
+      &#34;Effect&#34;: &#34;Deny&#34;,
+      &#34;Action&#34;: &#34;s3:*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringNotEqualsIfExists&#34;: {
+          &#34;aws:ResourceOrgID&#34;: &#34;o-xxxxxxxxxx&#34;,
+          &#34;aws:PrincipalTag/dp:exclude:resource:s3&#34;: &#34;true&#34;
+        }
+      }
+    }
+  ]
+}</pre><ul><li>To allow one external bucket instead, replace <code>"Resource": "*"</code> with <code>"NotResource": ["arn:aws:s3:::partner-bucket", "arn:aws:s3:::partner-bucket/*"]</code>.</li><li>Plan exceptions for AWS-owned buckets your workloads read, such as Systems Manager's document bucket, package repositories and CloudFormation wait-condition URLs. Otherwise those features break.</li></ul></div></details><details class="ex"><summary><span class="tag r">RCP</span>Block external SQS access in two specific accounts</summary><div class="in">
+<p>Attach this to Account A and Account B directly, not the root, and only those accounts' queues are locked down. Integrations such as SNS or EventBridge delivering to the queue keep working, because they call as AWS service principals.</p><div class="cbar"><button type="button" data-c="p7">Copy</button></div>
+<pre id="p7">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;DenyExternalSQSAccess&#34;,
+      &#34;Effect&#34;: &#34;Deny&#34;,
+      &#34;Principal&#34;: &#34;*&#34;,
+      &#34;Action&#34;: &#34;sqs:*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringNotEqualsIfExists&#34;: { &#34;aws:PrincipalOrgID&#34;: &#34;o-xxxxxxxxxx&#34; },
+        &#34;BoolIfExists&#34;: { &#34;aws:PrincipalIsAWSService&#34;: &#34;false&#34; }
+      }
+    }
+  ]
+}</pre></div></details><details class="ex"><summary><span class="tag r">RCP</span>Block external SQS access, with an account and a queue exemption</summary><div class="in">
+<p>Outsiders are blocked unless they come from trusted account <code>999988887777</code>, or they call the <code>partner-webhook-queue</code>. Both keys sit under one operator, so the Deny needs <em>both</em> "not our org" and "not 999988887777" to be true, which is exactly the exemption you want. <b>Watch for</b> exemptions written with <code>aws:ResourceArn</code>: it isn't a condition key, so it is never present and the queue stays blocked. <code>NotResource</code> does the job.</p><div class="cbar"><button type="button" data-c="p8">Copy</button></div>
+<pre id="p8">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;DenyExternalSQSAccessWithExemptions&#34;,
+      &#34;Effect&#34;: &#34;Deny&#34;,
+      &#34;Principal&#34;: &#34;*&#34;,
+      &#34;Action&#34;: &#34;sqs:*&#34;,
+      &#34;NotResource&#34;: &#34;arn:aws:sqs:us-east-1:111122223333:partner-webhook-queue&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringNotEqualsIfExists&#34;: {
+          &#34;aws:PrincipalOrgID&#34;: &#34;o-1234567890&#34;,
+          &#34;aws:PrincipalAccount&#34;: &#34;999988887777&#34;
+        },
+        &#34;BoolIfExists&#34;: { &#34;aws:PrincipalIsAWSService&#34;: &#34;false&#34; }
+      }
+    }
+  ]
+}</pre><p class="qt">The exempted queue now relies entirely on its own queue policy, so keep that policy tight.</p></div></details></div><details class="src"><summary>Source for the SCP limit</summary><p><a href="https://aws.amazon.com/about-aws/whats-new/2026/05/aws-organizations-increased-scp-quotas/">AWS Organizations raises SCP quotas</a>: 10 per root, OU or account, and 10,240 characters each.</p></details></article><article class="topic" id="condition-keys"><h3 class="tt">Condition keys, by what you want to do</h3>
+<p class="key"><b>Remember</b> Decide whether the condition is about the <b>caller</b>, the <b>resource</b>, the <b>network</b> or the <b>session</b>. The key name usually says which.</p><div class="scroll"><table class="stack"><thead><tr><th>You want to…</th><th>Use</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>Accept only callers from your organization</td><td><code>aws:PrincipalOrgID</code></td><td></td></tr>
+<tr><td>Reach only resources in your organization</td><td><code>aws:ResourceOrgID</code></td><td></td></tr>
+<tr><td>Stop the <b>confused deputy</b> when an AWS service calls you</td><td><code>aws:SourceArn</code>, <code>aws:SourceAccount</code>, <code>aws:SourceOrgID</code></td><td></td></tr>
+<tr><td>Let a third party assume your role safely</td><td><code>sts:ExternalId</code></td><td></td></tr>
+<tr><td>Keep AWS services working under a perimeter Deny</td><td><code>aws:PrincipalIsAWSService</code></td><td>True when the caller is an AWS service principal.</td></tr>
+<tr><td>Recognize calls a service makes on the user's behalf</td><td><code>aws:ViaAWSService</code>, <code>aws:CalledVia</code></td><td></td></tr>
+<tr><td>Limit by network</td><td><code>aws:SourceVpce</code>, <code>aws:SourceVpc</code>, <code>aws:SourceIp</code></td><td><code>aws:SourceIp</code> is <span class="fix">not populated</span> through a VPC endpoint. Use <code>aws:VpcSourceIp</code> or <code>aws:SourceVpce</code> there.</td></tr>
+<tr><td>Deny plain HTTP</td><td><code>aws:SecureTransport</code></td><td></td></tr>
+<tr><td>Require MFA</td><td><code>aws:MultiFactorAuthPresent</code>, <code>aws:MultiFactorAuthAge</code></td><td>The first key is <span class="fix">missing</span> for long-term access keys. Write the Deny with <code>BoolIfExists</code> … <code>"false"</code>; plain <code>Bool</code> lets access keys through.</td></tr>
+<tr><td>Match people to resources by tag (<b>ABAC</b>)</td><td><code>aws:PrincipalTag</code> = <code>aws:ResourceTag</code></td><td>Scales without editing policies.</td></tr>
+<tr><td>Restrict Regions</td><td><code>aws:RequestedRegion</code></td><td>Usually a Deny in an SCP.</td></tr>
+</tbody></table></div></article><article class="topic" id="identity-service"><h3 class="tt">Identity services by who signs in</h3>
+<p class="key"><b>Remember</b> The service depends on who signs in: an employee, a customer or a machine.</p><div class="scroll"><table><thead><tr><th>Need</th><th>Use</th></tr></thead><tbody>
+<tr><td>Workforce SSO to many accounts, external IdP (Okta, Entra ID)</td><td><b>IAM Identity Center</b>: permission sets, SAML 2.0 + SCIM</td></tr>
+<tr><td>App end-user sign-up / sign-in</td><td><b>Cognito user pools</b></td></tr>
+<tr><td>Temporary AWS creds for app users</td><td><b>Cognito identity pools</b></td></tr>
+<tr><td>On-prem servers need AWS creds, no long-term keys</td><td><b>IAM Roles Anywhere</b> (X.509)</td></tr>
+<tr><td>Fine-grained authorization inside your app</td><td><b>Verified Permissions</b> (Cedar)</td></tr>
+<tr><td>Zero-trust app access without VPN</td><td><b>Verified Access</b> (<a href="#verified-access">how it works</a>)</td></tr>
+<tr><td>Find external sharing, unused access, validate policies</td><td><b>IAM Access Analyzer</b></td></tr>
+<tr><td>Least privilege from real activity</td><td>Access Analyzer policy generation, last-accessed info</td></tr>
+</tbody></table></div></article><article class="topic" id="s3-xacct"><h3 class="tt">Cross-account S3: assumed role vs bucket policy</h3>
+<p class="key"><b>Remember</b> Neither is more secure in every case. A role in the bucket's account gives its <b>owner</b> central control. A bucket policy keeps the <b>caller's</b> own identity and permissions, and leaves one less role to over-permission.</p><div class="an"><div><b>Pick a role in the S3 account</b>The bucket owner must control all the permissions, access covers several services, or a third party needs in (add <code>sts:ExternalId</code>).</div><div><b>Pick a direct bucket policy</b>The caller must use both accounts at once, such as copying between buckets, or you want its original role on every S3 request.</div></div><div class="scroll"><table class="stack"><thead><tr><th></th><th>Role in the S3 account (<code>sts:AssumeRole</code>)</th><th>External role in the bucket policy</th></tr></thead><tbody>
+<tr><td><b>Both sides must allow</b></td><td>Trust policy on the role, plus <code>sts:AssumeRole</code> in the caller's IAM policy</td><td>Bucket policy, plus S3 actions in the caller's IAM policy</td></tr>
+<tr><td><b>Permission isolation</b></td><td>Stronger: the session has only the assumed role's permissions. <span class="fix">It doesn't contain a compromised app</span>, which still holds its original credentials.</td><td>Weaker: the caller keeps its own permissions while it uses the bucket.</td></tr>
+<tr><td><b>Who controls access</b></td><td>The S3 account, through the role's policies and trust policy</td><td>Shared: bucket policy on one side, caller's IAM policy on the other</td></tr>
+<tr><td><b>CloudTrail</b></td><td>S3 events show the assumed role session. Trace the caller through the <code>AssumeRole</code> event, session name or source identity.</td><td>S3 events show the caller's own role. <span class="fix">Either way, object-level calls need data events turned on.</span></td></tr>
+<tr><td><b>KMS</b></td><td>Evaluated as same-account access, so the role can also read objects under <code>aws/s3</code></td><td><span class="fix">Only for SSE-KMS</span>: a customer managed key, its key policy <em>and</em> the caller's IAM policy. SSE-S3 needs nothing extra.</td></tr>
+<tr><td><b>Caller role deleted and recreated</b></td><td><span class="fix">Same break, in the trust policy</span> instead of the bucket policy</td><td>Access breaks: the saved ARN became the old role's unique ID. <span class="fix">That blocks re-binding</span>; it doesn't cause it.</td></tr>
+<tr><td><b>Session length</b></td><td>Role assuming a role is <b>role chaining</b>: 1 hour maximum</td><td>The caller's normal session</td></tr>
+</tbody></table></div><details class="deep"><summary>The two policies, and how to harden them</summary><div class="in">
+<div class="g2"><div>
+<h3>Role: trust policy in the S3 account</h3><div class="cbar"><button type="button" data-c="p11">Copy</button></div>
+<pre id="p11">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [{
+    &#34;Effect&#34;: &#34;Allow&#34;,
+    &#34;Principal&#34;: {
+      &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:role/AppRole&#34;
+    },
+    &#34;Action&#34;: &#34;sts:AssumeRole&#34;
+  }]
+}</pre></div><div>
+<h3>Direct: bucket policy</h3><div class="cbar"><button type="button" data-c="p12">Copy</button></div>
+<pre id="p12">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [{
+    &#34;Effect&#34;: &#34;Allow&#34;,
+    &#34;Principal&#34;: {
+      &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:role/AppRole&#34;
+    },
+    &#34;Action&#34;: &#34;s3:GetObject&#34;,
+    &#34;Resource&#34;: &#34;arn:aws:s3:::example-bucket/*&#34;
+  }]
+}</pre></div></div><ul><li><b>Survive a role recreation:</b> set the account as <code>Principal</code> and check the role with an <code>aws:PrincipalArn</code> condition, which stays an ARN. The trade-off is that anyone who can recreate a role with that name in the other account gets the access.</li><li><b>Keep the caller traceable through a role:</b> give each workload its own role, and require <code>sts:SourceIdentity</code> or <code>sts:RoleSessionName</code> in the trust policy.</li><li><b>Uploads through a bucket policy:</b> keep Object Ownership on "bucket owner enforced", or the uploading account owns the objects.</li></ul></div></details><details class="src"><summary>Sources</summary><p>Account IDs, role and bucket names are examples. <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/Delegation.html">roles vs resource policies</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html">role ARNs and unique IDs</a>, <a href="https://aws.amazon.com/blogs/security/four-ways-to-grant-cross-account-access-in-aws">four ways to grant cross-account access</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html">source identity</a>, <a href="https://aws.amazon.com/premiumsupport/knowledge-center/s3-cross-account-access-denied/">cross-account S3 and KMS</a>.</p></details></article><article class="topic" id="verified-access"><h3 class="tt">Verified Access: private apps without a VPN</h3>
+<p class="key"><b>Remember</b> Verified Access gives two things at once: a way in to a private app, and a policy saying who may use it.</p><div class="an"><div><b>Pick Verified Access</b>Employees need a private internal app, with no VPN and no public load balancer. Access depends on user group or device state.</div><div><b>Pick ALB + Cognito</b>App users or customers sign in to an app they can already reach over the network. The ALB handles sign-in; your code decides what each user may do.</div></div><h4>How the pieces fit</h4><ol class="flow"><li><b>Trust provider</b>IAM Identity Center or an OIDC provider says who the user is. A device provider can add device state.</li><li><b>Instance</b>The Verified Access instance that the trust provider attaches to.</li><li><b>Group</b>Apps with similar security needs. Its policy is inherited by every endpoint in it.</li><li><b>Endpoint</b>One app: points to the internal ALB. Can add its own policy.</li></ol><p>Verified Access provides the network path and evaluates <b>Cedar policies</b> on the group and endpoint. ALB's <code>authenticate-cognito</code> action, on HTTPS listeners, adds sign-in only.</p><details class="deep"><summary>Setup details, with a sample policy</summary><div class="in">
+<ul><li><b>No policy means no access.</b> Every request is denied until you define one.</li><li>The load balancer <b>must be internal</b> (ALB or NLB), and the endpoint's subnets must be in the same VPC. They can differ from the load balancer's subnets.</li><li>IAM Identity Center must be an <b>organization instance</b>, enabled in the <b>same Region</b> as the trust provider. An account instance doesn't work.</li><li>Name Identity Center groups by <b>ID</b> in the policy, so a rename doesn't break access.</li><li>Let the ALB's security group accept traffic from the endpoint's security group.</li><li>Internal ALB with Cognito sign-in: the ALB itself must reach the Cognito endpoints, for example through a NAT gateway.</li></ul><div class="cbar"><button type="button" data-c="p14">Copy</button></div>
+<pre id="p14">// Verified Access policy (Cedar). &#34;idc&#34; is the trust provider&#39;s policy reference name.
+permit(principal, action, resource)
+when {
+    context.idc.groups has &#34;c242c5b0-6081-1845-6fa8-6e0d9513c107&#34;
+    &amp;&amp; context.idc.user.email.verified == true
+};</pre></div></details><details class="src"><summary>Sources</summary><p>The group ID is AWS's documentation example. <a href="https://docs.aws.amazon.com/verified-access/latest/ug/how-it-works.html">how Verified Access works</a>, <a href="https://docs.aws.amazon.com/verified-access/latest/ug/create-load-balancer-endpoint.html">load balancer endpoints</a>, <a href="https://docs.aws.amazon.com/verified-access/latest/ug/user-trust.html">user trust providers</a>, <a href="https://docs.aws.amazon.com/verified-access/latest/ug/trust-data-iam-add-pol.html">example policies</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html">ALB user authentication</a>.</p></details></article><article class="topic" id="passrole"><h3 class="tt">PassRole vs AssumeRole: handing over a role, or using one</h3>
+<p class="key"><b>Remember</b> <b>PassRole</b> is checked at setup, when you give a role to a service. <b>AssumeRole</b> happens at runtime, when the role is used.</p><div class="scroll"><table class="stack"><thead><tr><th></th><th><code>iam:PassRole</code></th><th><code>sts:AssumeRole</code></th></tr></thead><tbody>
+<tr><td><b>What it is</b></td><td>A permission only. There is no PassRole API call.</td><td>An API call that returns temporary credentials</td></tr>
+<tr><td><b>Who ends up with the role</b></td><td>An AWS service, such as Lambda, EC2, ECS or CloudFormation</td><td>The caller</td></tr>
+<tr><td><b>CloudTrail</b></td><td>No event of its own. Look in the event that set the role, such as <code>CreateFunction</code>.</td><td>Its own <code>AssumeRole</code> event</td></tr>
+<tr><td><b>Across accounts</b></td><td>Not possible: the role must be in the same account as the service using it</td><td>Yes, if both sides allow it</td></tr>
+</tbody></table></div><h4>Three parts must all be right</h4><ol class="flow"><li><b>Caller's policy</b>Allows <code>iam:PassRole</code> on that role, plus the service action itself.</li><li><b>Role's trust policy</b>Lets the service assume the role.</li><li><b>Role's permissions</b>Decide what the service can then do.</li></ol><h4>Match the error to the broken part</h4><div class="scroll"><table class="stack"><thead><tr><th>What you see</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>not authorized to perform: iam:PassRole</code></td><td>Part 1: the caller's policy</td></tr>
+<tr><td>"The role … cannot be assumed by Lambda"</td><td>Part 2: the trust policy</td></tr>
+<tr><td>It is created, but the code gets <code>AccessDenied</code></td><td>Part 3: the role's permissions</td></tr>
+</tbody></table></div><h4>Stop privilege escalation</h4><ul><li>A user who can pass a powerful role to code they control gets that role's power. Never allow <code>iam:PassRole</code> on <code>"*"</code>: name the role ARNs and add <code>iam:PassedToService</code>.</li><li><b>Restrict <code>lambda:UpdateFunctionCode</code> too.</b> Changing the code of a function that <em>already has</em> a powerful role needs no PassRole.</li><li>Don't control PassRole with tags: AWS says <code>ResourceTag</code> isn't reliable for it.</li></ul><h4 class="deep">Examples</h4><div class="deep">
+<details class="ex"><summary><span class="tag">Lambda</span>Developer creates a function with one approved role</summary><div class="in">
+<p>The developer needs no S3 access. The function gets it from the role.</p><div class="cbar"><button type="button" data-c="p16">Copy</button></div>
+<pre id="p16">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: &#34;lambda:CreateFunction&#34;,
+      &#34;Resource&#34;: &#34;arn:aws:lambda:us-east-1:111122223333:function:reports-*&#34;
+    },
+    {
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: &#34;iam:PassRole&#34;,
+      &#34;Resource&#34;: &#34;arn:aws:iam::111122223333:role/ReportsLambdaRole&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringEquals&#34;: { &#34;iam:PassedToService&#34;: &#34;lambda.amazonaws.com&#34; }
+      }
+    }
+  ]
+}</pre></div></details><details class="ex"><summary><span class="tag">Others</span>What changes for EC2, ECS and CloudFormation</summary><div class="in">
+<div class="scroll"><table class="stack"><thead><tr><th>Service</th><th><code>iam:PassedToService</code></th><th>Watch out</th></tr></thead><tbody>
+<tr><td><b>EC2</b></td><td><code>ec2.amazonaws.com</code></td><td>You launch with an <em>instance profile</em>, but the policy must name the <em>role</em> ARN.</td></tr>
+<tr><td><b>ECS</b></td><td><code>ecs-tasks.amazonaws.com</code></td><td>Up to two roles to pass: the execution role (pull image, write logs) and the task role (your code).</td></tr>
+<tr><td><b>CloudFormation</b></td><td><code>cloudformation.amazonaws.com</code></td><td>The role stays on the stack. Anyone who can update the stack then uses it, <b>even without PassRole</b>. See <a href="#cfn-protect">protecting a stack</a>.</td></tr>
+</tbody></table></div></div></details></div><details class="src"><summary>Sources</summary><p>Account IDs and names are examples. <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html">passing a role to a service</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html">IAM condition keys</a>, <a href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_lambda.html">Lambda actions</a>.</p></details></article><div class="check"><h3>Key points</h3><ul><li>Creating a function with a role takes <code>iam:PassRole</code> on that role's ARN, on top of the Lambda permissions.</li><li>An SCP is a ceiling: an action it doesn't allow is denied, even for a role with AdministratorAccess.</li><li>An RCP protects your resources from outside principals, such as a stranger let in by a generous bucket policy. An SCP can't: it limits only your own principals.</li><li>An MFA Deny needs <code>BoolIfExists</code>. Long-term access keys don't send the MFA key at all, so a plain <code>Bool</code> Deny doesn't match them.</li><li>Recreating a role with the same name breaks cross-account access, because the policy saved the old role's unique ID. Save the policy again with the role ARN.</li><li>IAM Roles Anywhere gives on-premises servers temporary AWS credentials through X.509 certificates.</li></ul></div></section><section id="data"><header class="sh"><span class="pc">18%</span><div><h2>Data protection</h2><p class="lede">Most choices here depend on who holds the key. Start with KMS.</p></div></header>
+<article class="topic" id="kms"><h3 class="tt">KMS keys: owner, use and material</h3>
+<p class="key"><b>Remember</b> Three separate things describe every KMS key: who <b>owns</b> it, what it can <b>do</b>, and where its <b>material</b> came from. Keep the three apart.</p><p class="qt"><span class="fix">Highlighted</span> text marks what older notes often get wrong. "CMK" is the retired name: AWS now says KMS key. On-demand rotation for imported symmetric keys arrived in June 2025.</p><h4>1. Ownership</h4><div class="scroll"><table class="stack"><thead><tr><th>Key type</th><th>Who controls it</th><th>Use it for</th><th>Cost and visibility</th><th>Rotation</th></tr></thead><tbody>
+<tr><td><b><span class="fix">Customer managed key</span></b></td><td>You</td><td>Full control of key policy, grants, rotation, cross-account sharing, disable and delete.</td><td>$1/month + requests; visible and logged in CloudTrail.</td><td>Optional automatic, 90–2,560 days (default 365) plus on-demand.</td></tr>
+<tr><td><b>AWS managed</b> (<code>aws/s3</code>, <code>aws/ebs</code>)</td><td>AWS on your behalf</td><td>Default service encryption. You can't edit its key policy, so it <b>can't be shared cross-account</b>.</td><td><span class="fix">No monthly fee; request charges still apply.</span> Visible and auditable.</td><td>Automatic every year; you can't change it.</td></tr>
+<tr><td><b>AWS owned</b></td><td>AWS</td><td>Behind-the-scenes encryption shared across many accounts (e.g. DynamoDB default).</td><td>Free; not in your account or your CloudTrail.</td><td>Managed by the owning service.</td></tr>
+</tbody></table></div><h4>2. Capability</h4><div class="scroll"><table class="stack"><thead><tr><th>Key type</th><th>Who controls it</th><th>Use it for</th><th>Cost and visibility</th><th>Rotation</th></tr></thead><tbody>
+<tr><td><b>Symmetric</b> (AES-256-GCM)</td><td>Depends on ownership</td><td>Default key. Direct <code>Encrypt</code> up to 4 KB; envelope encryption via <code>GenerateDataKey</code> for anything bigger. Required by most AWS service integrations.</td><td>Standard pricing.</td><td>Automatic + on-demand (KMS-generated material).</td></tr>
+<tr><td><b>Asymmetric</b> (RSA, ECC, ML-DSA, ML-KEM; SM2 in China Regions only)</td><td>Depends on ownership</td><td>Sign/verify, encrypt outside AWS with the downloadable public key (<code>GetPublicKey</code>), derive shared secrets (ECC), or post-quantum signing (ML-DSA) and key encapsulation (ML-KEM). Private key never leaves KMS unencrypted.</td><td>Same $1/month; higher per-request price.</td><td><span class="fix">None: manual only</span> (new key + alias swap).</td></tr>
+<tr><td><b>HMAC</b></td><td>Depends on ownership</td><td><code>GenerateMac</code> / <code>VerifyMac</code> for tokens and message integrity.</td><td>Standard pricing.</td><td><span class="fix">None: manual only.</span></td></tr>
+</tbody></table></div><p><b>Multi-Region is a property, not a type.</b> You choose it when you create a key.</p><div class="scroll"><table class="stack"><thead><tr><th>Key type</th><th>Who controls it</th><th>Use it for</th><th>Cost and visibility</th><th>Rotation</th></tr></thead><tbody>
+<tr><td><b>Multi-Region</b></td><td>You (customer managed only)</td><td>Primary + replicas share key ID and material: decrypt in another Region without re-encrypting. Active-active apps, DR, global tables.</td><td>Each replica billed as its own key.</td><td>Rotate the primary; replicas follow.</td></tr>
+</tbody></table></div><h4>3. Origin of the material</h4><div class="scroll"><table class="stack"><thead><tr><th>Key type</th><th>Who controls it</th><th>Use it for</th><th>Cost and visibility</th><th>Rotation</th></tr></thead><tbody>
+<tr><td><b>KMS-generated</b> (<code>AWS_KMS</code> origin)</td><td>KMS HSMs (FIPS 140-3 L3)</td><td>Standard workloads; best durability.</td><td>Included.</td><td>Automatic + on-demand.</td></tr>
+<tr><td><b>Imported / BYOK</b> (<code>EXTERNAL</code>)</td><td>You generate; KMS uses</td><td>Compliance requiring self-generated material, optional expiry, or <b>instant removal</b> with <code>DeleteImportedKeyMaterial</code>. You own durability: keep a copy.</td><td>Standard pricing.</td><td><span class="fix">No automatic. On-demand for symmetric keys, single-Region or Multi-Region</span>; otherwise manual.</td></tr>
+<tr><td><b>Custom key store</b></td><td>You: CloudHSM cluster or external key manager (XKS)</td><td>Single-tenant HSM you control (CloudHSM) or key material that never enters AWS (XKS, "hold your own key"). Symmetric encryption keys only: no asymmetric, HMAC, imported material or Multi-Region. No KMS SLA.</td><td>$1/month per key, plus CloudHSM or external infrastructure cost.</td><td>None: manual only.</td></tr>
+</tbody></table></div><h4>Who may use a key</h4><ul><li>Every KMS key has exactly <b>one key policy</b>. IAM policies only count if the key policy trusts the account (<code>"Principal":{"AWS":"arn:aws:iam::111122223333:root"}</code>).</li><li><b>Cross-account</b> needs both: the key policy in the owner account allows the other account, and an IAM policy in the caller account allows the user.</li><li><b>Grants</b>: temporary, programmatic delegation (EBS, RDS use them). Use a grant token to act before the grant propagates. <code>RetireGrant</code> / <code>RevokeGrant</code> to remove.</li><li>Useful conditions: <code>kms:ViaService</code> (only through S3/EBS…), <code>kms:CallerAccount</code>, <code>kms:EncryptionContext:*</code>, <code>kms:GrantIsForAWSResource</code>.</li><li>Separate <b>key administrators</b> (Create, Put*, ScheduleKeyDeletion) from <b>key users</b> (Encrypt, Decrypt, GenerateDataKey).</li></ul><h4>Key lifecycle</h4><ul><li><b>Encryption context</b> = additional authenticated data. Must match on decrypt; logged in plaintext in CloudTrail, so no secrets in it.</li><li><b>Deletion</b> waits 7–30 days (default 30). Prefer <b>disable</b>; use a CloudWatch alarm on <code>Decrypt</code> attempts against pending-deletion keys.</li><li>Rotation keeps the same key ID and ARN; old material is retained to decrypt old data. Nothing to re-encrypt.</li><li>On-demand rotation: up to 25 times per key; doesn't reset the automatic schedule. Restrict the period with <code>kms:RotationPeriodInDays</code>.</li><li>Rotation cost: the first and second rotations each add $1/month to the key; later rotations are free.</li><li>Keys are <b>Regional</b>. Copying an encrypted snapshot to another Region means re-encrypting with a key in that Region (or use Multi-Region keys).</li><li>Reduce S3 SSE-KMS cost and throttling with <b>S3 Bucket Keys</b>.</li></ul><h4 class="deep">Key policy examples</h4><div class="deep">
+<details class="ex"><summary><span class="tag">Key policy</span>Separate the people who manage a key from those who use it</summary><div class="in">
+<p>The administrators can manage the key but not encrypt or decrypt with it. The application can use the key but not change it.</p><div class="cbar"><button type="button" data-c="p19">Copy</button></div>
+<pre id="p19">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;LetIamPoliciesWork&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: { &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:root&#34; },
+      &#34;Action&#34;: &#34;kms:*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;
+    },
+    {
+      &#34;Sid&#34;: &#34;KeyAdministrators&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: { &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:role/KeyAdmin&#34; },
+      &#34;Action&#34;: [
+        &#34;kms:Describe*&#34;, &#34;kms:Get*&#34;, &#34;kms:List*&#34;,
+        &#34;kms:Enable*&#34;, &#34;kms:Disable*&#34;, &#34;kms:Put*&#34;, &#34;kms:Update*&#34;, &#34;kms:Revoke*&#34;,
+        &#34;kms:TagResource&#34;, &#34;kms:UntagResource&#34;,
+        &#34;kms:ScheduleKeyDeletion&#34;, &#34;kms:CancelKeyDeletion&#34;
+      ],
+      &#34;Resource&#34;: &#34;*&#34;
+    },
+    {
+      &#34;Sid&#34;: &#34;KeyUsers&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: { &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:role/AppRole&#34; },
+      &#34;Action&#34;: [
+        &#34;kms:Encrypt&#34;, &#34;kms:Decrypt&#34;, &#34;kms:ReEncrypt*&#34;,
+        &#34;kms:GenerateDataKey*&#34;, &#34;kms:DescribeKey&#34;
+      ],
+      &#34;Resource&#34;: &#34;*&#34;
+    },
+    {
+      &#34;Sid&#34;: &#34;GrantsOnlyForAwsServices&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: { &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:role/AppRole&#34; },
+      &#34;Action&#34;: [&#34;kms:CreateGrant&#34;, &#34;kms:ListGrants&#34;, &#34;kms:RevokeGrant&#34;],
+      &#34;Resource&#34;: &#34;*&#34;,
+      &#34;Condition&#34;: { &#34;Bool&#34;: { &#34;kms:GrantIsForAWSResource&#34;: &#34;true&#34; } }
+    }
+  ]
+}</pre><ul><li>The <code>root</code> principal means the whole account, not only its root user. This statement lets IAM policies grant access to the key, and it keeps the key manageable if a named role is deleted. Without it, only principals named in the key policy have access.</li><li>It also means an IAM policy with <code>kms:*</code> can bypass the separation, so keep KMS permissions tight in IAM too.</li><li>Administrators hold <code>kms:Put*</code>, so they could edit this policy and give themselves use of the key. Alert on <code>PutKeyPolicy</code> in CloudTrail.</li><li><code>kms:GrantIsForAWSResource</code> lets the application create grants only through integrated AWS services, such as EBS attaching an encrypted volume.</li><li>In a key policy, <code>"Resource":"*"</code> means this key only.</li></ul></div></details><details class="ex"><summary><span class="tag">Key policy</span>Let another account use the key, through S3 only</summary><div class="in">
+<p>A role in account <code>444455556666</code> can read and write objects encrypted with this key. <code>kms:ViaService</code> refuses direct KMS calls, and calls through any other service or Region.</p><div class="cbar"><button type="button" data-c="p20">Copy</button></div>
+<pre id="p20">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;LetIamPoliciesWork&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: { &#34;AWS&#34;: &#34;arn:aws:iam::111122223333:root&#34; },
+      &#34;Action&#34;: &#34;kms:*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;
+    },
+    {
+      &#34;Sid&#34;: &#34;PartnerRoleThroughS3Only&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Principal&#34;: { &#34;AWS&#34;: &#34;arn:aws:iam::444455556666:role/ReportsRole&#34; },
+      &#34;Action&#34;: [&#34;kms:Decrypt&#34;, &#34;kms:GenerateDataKey&#34;],
+      &#34;Resource&#34;: &#34;*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringEquals&#34;: { &#34;kms:ViaService&#34;: &#34;s3.eu-west-1.amazonaws.com&#34; }
+      }
+    }
+  ]
+}</pre><ul><li>This is one side only. The other account must also allow <code>kms:Decrypt</code> and <code>kms:GenerateDataKey</code> on the full <b>key ARN</b> in the role's IAM policy.</li><li>The role also needs access to the objects themselves, through the bucket policy and its own IAM policy.</li><li>For read-only access, remove <code>kms:GenerateDataKey</code>. S3 needs it only to write objects.</li><li>It must be a customer managed key. The policy of <code>aws/s3</code> can't be edited.</li></ul></div></details></div><details class="src"><summary>Sources</summary><p>Account IDs and role names are examples. <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html">default key policy</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html">access from other accounts</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html">KMS condition keys</a>.</p></details></article><article class="topic" id="key-material"><h3 class="tt">Key material: AWS generated vs imported</h3>
+<p class="key"><b>Remember</b> KMS looks after <b>AWS generated</b> material from start to finish. With <b>imported</b> material, its source, copies and lifetime are your job.</p><div class="scroll"><table class="stack"><thead><tr><th>Property</th><th>AWS generated</th><th>Imported</th></tr></thead><tbody>
+<tr><td><b>Who creates it</b></td><td>KMS, inside its HSMs</td><td>You. Create the key with <code>EXTERNAL</code> origin, then import the wrapped material.</td></tr>
+<tr><td><b>Durability</b></td><td>AWS keeps it safe</td><td>You must keep your own copy</td></tr>
+<tr><td><b>Rotation</b> (symmetric encryption keys only)</td><td>Automatic and on-demand</td><td>On-demand only</td></tr>
+<tr><td><b>Export</b></td><td>Symmetric material never leaves KMS</td><td>KMS won't return it, but you hold the original</td></tr>
+<tr><td><b>Expiry</b></td><td>None</td><td>Optional</td></tr>
+<tr><td><b>Deletion</b></td><td>Only with the whole key, after a 7–30 day wait you can cancel with <code>CancelKeyDeletion</code>. The key comes back disabled.</td><td>Also on its own, at once, with <code>DeleteImportedKeyMaterial</code></td></tr>
+</tbody></table></div><details class="deep"><summary>Rotation, reimport and deletion in detail</summary><div class="in">
+<ul><li><b>Rotating imported material:</b> symmetric imported keys support <span class="fix">on-demand rotation</span>. Import new material, then call <code>RotateKeyOnDemand</code>. The key ID stays the same.</li><li><b>Getting imported material back:</b> AWS can't recover deleted material, but <span class="fix">you can reimport the same material</span> if you kept a copy. Deletion is only permanent once your copies are gone too.</li><li><b>Multi-Region keys:</b> deleting material from a replica leaves the primary and other replicas unchanged, so <span class="fix">repeat it for each Region's key</span>.</li><li>Deleting material keeps the KMS key and its metadata, in state <code>PendingImport</code>. Removing the key itself still takes 7–30 days.</li></ul></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-considerations.html">imported key considerations</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-delete-key-material.html">deleting imported material</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/import-keys-protect.html">protecting imported material</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html">key rotation</a>, <a href="https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html">scheduled deletion</a>.</p></details></article><article class="topic" id="key-id"><h3 class="tt">Key ID: what keeps it, and what changes it</h3>
+<p class="key"><b>Remember</b> The key ID belongs to the <b>key</b>, not to its material. New material in the same key: same ID. New key: new ID, even with identical material.</p><div class="scroll"><table class="stack"><thead><tr><th>What you do</th><th>Key ID</th><th>Watch out</th></tr></thead><tbody>
+<tr><td><b>Automatic or on-demand rotation</b></td><td>Same</td><td>ARN, aliases and key policy stay too. Imported keys: <span class="fix">on-demand only, symmetric only</span>.</td></tr>
+<tr><td><b>Reimport</b> expired or deleted material</td><td>Same</td><td>It must be the <span class="fix">same material</span> as before.</td></tr>
+<tr><td><b>Manual rotation</b></td><td><b>New</b></td><td>You create a second key and repoint the alias. Keep the old key to read old data.</td></tr>
+<tr><td><b>Import the same material into a second key</b></td><td><b>New</b></td><td>Symmetric: neither key can decrypt the other's ciphertext.</td></tr>
+<tr><td><b>Create a Multi-Region replica</b></td><td><span class="fix">Same</span></td><td>The exception: a new key resource that shares the primary's key ID. Its ARN differs by Region.</td></tr>
+</tbody></table></div><h4>Rotate an imported symmetric key</h4><ol class="flow"><li><b>Import</b>Call <code>ImportKeyMaterial</code> with <code>NEW_KEY_MATERIAL</code>. It waits as <code>PENDING_ROTATION</code>.</li><li><b>Rotate</b>Call <code>RotateKeyOnDemand</code>. The new material becomes current.</li><li><b>Keep the old material</b>It still decrypts old data. Keep your own copy of every version.</li></ol><p>Multi-Region: import into the primary first, then into every replica, then rotate the primary.</p><details class="deep"><summary>The exceptions</summary><div class="in">
+<ul><li>Imported keys keep their key ID through rotation too, but they <span class="fix">never rotate automatically</span>.</li><li><b>Same material in two keys:</b> <span class="fix">symmetric encryption keys</span> can't decrypt for each other. Asymmetric and HMAC keys with the same imported material do work together, even outside AWS.</li><li><b>One missing version stops the whole key.</b> If any material already rotated into the key expires or is deleted, the key goes to <code>PendingImport</code> until you reimport it. Material still pending rotation doesn't count.</li><li><b>Key material ID</b> is a separate identifier, computed from the key ID and the material. KMS stores it in symmetric ciphertext to pick the right version for decryption.</li></ul></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html">key rotation</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-import-key-material.html">importing and reimporting material</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys-considerations.html">imported key considerations</a>, <a href="https://aws.amazon.com/blogs/security/how-to-use-on-demand-rotation-for-aws-kms-imported-keys">on-demand rotation for imported keys</a>.</p></details></article><article class="topic" id="separate-keys"><h3 class="tt">Rotation vs separate keys</h3>
+<p class="key"><b>Remember</b> Rotation swaps the material <em>inside</em> one key. Separating data under different keys means <b>creating</b> keys.</p><div class="an"><div><b>Rotate one key</b>Same key, new material. Use automatic rotation (90–2,560 days) or on-demand rotation (25 per key).</div><div><b>Create separate keys</b>One key per tenant, project or period, each with its own ID and policy. Automate <code>CreateKey</code> with Lambda.</div></div><p>Each key has its own ID, policy and monthly cost. A bucket has one default key, but its objects can use different ones. Keep every key that still protects data.</p><details class="deep"><summary>Switching a bucket to a new key</summary><div class="in">
+<ul><li><b>Switch the default:</b> create the key, then point the bucket's <b>default encryption</b> at it. New uploads use the new key, and existing objects keep the key they were written with.</li><li><span class="fix">Lifecycle rules never re-encrypt.</span> They change storage class or expire objects.</li><li><b>Reading old data needs nothing special.</b> S3 stores which key encrypted each object. Keep old keys enabled, and keep <code>kms:Decrypt</code> for the readers.</li><li><b>An upload can name its own key</b> and skip the default. If compliance needs proof, add a bucket policy Deny on <code>s3:x-amz-server-side-encryption-aws-kms-key-id</code>, updated whenever the key changes.</li><li><b>Moving an existing object to another key:</b> <code>UpdateObjectEncryption</code> changes its KMS key without copying the data; use S3 Batch Operations for many objects.</li><li><b>Cost:</b> every key kept adds $1/month, so the bill grows with every key you add.</li></ul><div class="cbar"><button type="button" data-c="p13">Copy</button></div>
+<pre id="p13"># Create a key and make it the bucket default (example names)
+KEY=$(aws kms create-key --description &#34;example data, tenant a&#34; \
+  --query KeyMetadata.Arn --output text)
+aws kms create-alias --alias-name alias/example-data-a --target-key-id &#34;$KEY&#34;
+
+aws s3api put-bucket-encryption --bucket example-data \
+  --server-side-encryption-configuration &#39;{&#34;Rules&#34;:[{
+    &#34;ApplyServerSideEncryptionByDefault&#34;:{&#34;SSEAlgorithm&#34;:&#34;aws:kms&#34;,&#34;KMSMasterKeyID&#34;:&#34;&#39;&#34;$KEY&#34;&#39;&#34;},
+    &#34;BucketKeyEnabled&#34;:true}]}&#39;</pre></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html">automatic rotation</a>, <a href="https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html">rotation period limits</a>, <a href="https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys-manually.html">manual rotation</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html">lifecycle transitions</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html">S3 default encryption</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_UpdateObjectEncryption.html">UpdateObjectEncryption</a>.</p></details></article><article class="topic" id="s3-encryption"><h3 class="tt">S3 encryption at rest, by who holds the key</h3>
+<p class="key"><b>Remember</b> Move down this list only when a requirement forces you to: S3 holds the key, KMS holds it, you send it, you encrypt first.</p><div class="scroll"><table><thead><tr><th>Option</th><th>Pick it when</th></tr></thead><tbody>
+<tr><td><b>SSE-S3</b></td><td>Default since 2023; no key control or audit needed</td></tr>
+<tr><td><b>SSE-KMS</b></td><td>Need CloudTrail key-use audit, key policy separation, rotation control</td></tr>
+<tr><td><b>DSSE-KMS</b></td><td>Compliance demands two layers of encryption</td></tr>
+<tr><td><b>SSE-C</b></td><td>You supply the key on every request; AWS never stores it (HTTPS required). <b>Blocked by default on new buckets since April 2026</b>; unblock with <code>PutBucketEncryption</code> first</td></tr>
+<tr><td><b>Client-side</b></td><td>Data must be encrypted before it reaches AWS</td></tr>
+</tbody></table></div><h4>Enforce it</h4><ul><li>Enforce encryption with a bucket-policy deny on <code>s3:x-amz-server-side-encryption</code>; deny HTTP with <code>aws:SecureTransport</code>.</li><li>Block Public Access (account + bucket), Object Ownership "bucket owner enforced" (ACLs off).</li><li><b>RDS/Aurora</b>: can't encrypt an existing DB in place. Snapshot → copy with encryption → restore.</li><li><b>EBS</b>: turn on encryption by default per Region.</li></ul></article><article class="topic" id="secrets"><h3 class="tt">Secrets and certificates</h3>
+<p class="key"><b>Remember</b> <b>Secrets Manager</b> rotates secrets automatically. <b>Parameter Store</b> is the free choice for simple configuration.</p><div class="scroll"><table><thead><tr><th></th><th>Secrets Manager</th><th>Parameter Store</th></tr></thead><tbody>
+<tr><td>Auto rotation</td><td>Yes (native for RDS, Redshift, DocumentDB; Lambda for others)</td><td>No</td></tr>
+<tr><td>Cross-Region replicas</td><td>Yes</td><td>No</td></tr>
+<tr><td>Resource policy / cross-account</td><td>Yes</td><td>Advanced tier only (via RAM)</td></tr>
+<tr><td>Cost</td><td>Per secret + API calls</td><td>Standard tier free</td></tr>
+</tbody></table></div><h4>Certificates and HSMs</h4><div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>What it gives you</th><th>Remember</th></tr></thead><tbody>
+<tr><td><b>ACM</b></td><td>Free public certificates for integrated services, renewed automatically</td><td>Regional: CloudFront needs its certificate in <b>us-east-1</b>. Since Feb 2026 public certificates are valid <b>198 days</b> and renew 45 days before expiry.</td></tr>
+<tr><td><b>ACM exportable public certs</b> (paid)</td><td>ACM-issued certificates on EC2, containers or on-premises</td><td>Since June 2025. Only certificates <em>requested</em> as exportable can be exported.</td></tr>
+<tr><td><b>AWS Private CA</b></td><td>Internal PKI, mTLS, IoT device certificates</td><td></td></tr>
+<tr><td><b>CloudHSM</b></td><td>Single-tenant HSM. Pick it for PKCS#11/JCE/CNG, Oracle/SQL Server TDE, SSL offload</td><td>You manage users and keys, and AWS can't recover them. FIPS 140-3 Level 3 on hsm2m.medium; the older hsm1.medium is 140-2 Level 3.</td></tr>
+</tbody></table></div><h4>Data in transit</h4><ul><li>In transit: ELB TLS security policies, end-to-end TLS to targets, VPN or MACsec on Direct Connect.</li><li>Force TLS to RDS: <code>rds.force_ssl</code> for PostgreSQL and SQL Server (on by default from PostgreSQL 15); <code>require_secure_transport</code> for MySQL and MariaDB (off by default).</li><li>Move data securely: <b>DataSync</b> (TLS, IAM, VPC endpoints). Backups: AWS Backup policies across accounts, including FSx.</li></ul></article><article class="topic" id="secret-rotation"><h3 class="tt">Database password rotation: single vs alternating users</h3>
+<p class="key"><b>Remember</b> Alternating users keeps one working login at all times, but each password lives for <b>two</b> rotations. Rotate at half the maximum password age.</p><h4>Why the schedule is halved</h4><p>Each rotation changes only <b>one</b> of the two users, so a given password is replaced every <em>second</em> rotation. With a 30-day schedule, for example, each password lives for 60 days.</p><div class="flow tl"><div><b>Rotation 1</b>Clones <code>app</code> as <code>app_clone</code> with a new password. The clone becomes current.</div><div><b>Rotation 2</b><code>app</code> gets a new password and becomes current. <code>app_clone</code> still works.</div><div><b>Rotation 3</b><code>app_clone</code> gets a new password, two rotations after its first. <code>app</code> still works.</div></div><h4>Choose a strategy</h4><div class="scroll"><table class="stack"><thead><tr><th></th><th>Single user</th><th>Alternating users</th></tr></thead><tbody>
+<tr><td><b>Database users</b></td><td>One</td><td>Two: the original and a clone, in one secret</td></tr>
+<tr><td><b>Who changes the password</b></td><td>The user itself (RDS for Db2 needs an admin secret)</td><td>A superuser, stored in a <b>second secret</b></td></tr>
+<tr><td><b>During rotation</b></td><td>Short gap between the database change and the secret update. Low risk of refused logins; open connections stay up.</td><td>The previous login keeps working until the next rotation</td></tr>
+<tr><td><b>Rotation schedule</b></td><td>The maximum password age</td><td>Half the maximum password age</td></tr>
+<tr><td><b>Pick it when</b></td><td>Simplest setup; one-time or interactive users</td><td>The login must keep working during rotation</td></tr>
+<tr><td><b>Catch</b></td><td>Add retries with backoff</td><td><b>RDS Proxy doesn't support it.</b> Later permission changes must be made on both users.</td></tr>
+</tbody></table></div><details class="deep"><summary>Lock it down, with the CLI call</summary><div class="in">
+<ul><li><span class="fix">Alternating users doesn't by itself stop the app user changing its password.</span> The superuser only means the app user no longer <em>needs</em> that right. PostgreSQL and MySQL normally let a user change its own password. On RDS for PostgreSQL, set <code>rds.restrict_password_commands</code> to 1 so only members of <code>rds_password</code> can.</li><li><b>Close the AWS side too.</b> Give the application <code>secretsmanager:GetSecretValue</code> on the app secret only: no <code>PutSecretValue</code>, no <code>RotateSecret</code>, and no access to the superuser secret.</li><li>Both logins work, but a normal read returns one: the version labeled <code>AWSCURRENT</code>. The other is <code>AWSPREVIOUS</code>.</li><li><b>Cached secrets go stale.</b> The Parameters and Secrets Lambda Extension caches for 300 seconds by default. With alternating users the stale login still works; with a single user it fails, so refetch and retry.</li><li>The rotation function needs a network path to <b>both</b> the database and Secrets Manager. In a private subnet, that means a VPC endpoint or NAT.</li></ul><div class="cbar"><button type="button" data-c="p15">Copy</button></div>
+<pre id="p15"># The app secret must hold the superuser secret&#39;s ARN in its &#34;masterarn&#34; field.
+# Example names. The rotation function uses the alternating-users template.
+aws secretsmanager rotate-secret --secret-id prod/app-db \
+  --rotation-lambda-arn arn:aws:lambda:us-east-1:111122223333:function:rotate-app-db \
+  --rotation-rules &#39;{&#34;ScheduleExpression&#34;:&#34;rate(30 days)&#34;}&#39;</pre></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html">rotation strategies</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/tutorials_rotation-alternating.html">alternating users tutorial</a>, <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_turn-on-cli.html">rotation with the CLI</a>, <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.RestrictPasswordMgmt.html">restricting password changes in PostgreSQL</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/with-secrets-manager.html">Secrets Manager in Lambda</a>.</p></details></article><div class="check"><h3>Key points</h3><ul><li>Data encrypted under <code>aws/s3</code> can't be shared with another account, because you can't edit an AWS managed key's policy. Use a customer managed key.</li><li>Asymmetric, HMAC, imported and custom key store keys never rotate automatically. Imported symmetric keys do support on-demand rotation.</li><li>Importing the same symmetric material into two KMS keys doesn't let one decrypt the other's data. Each has its own key ID, and the ciphertext is bound to the key that made it.</li><li>Changing a bucket's default encryption key leaves old objects on the key they were written with, so keep that key enabled.</li><li>Large data needs envelope encryption: <code>GenerateDataKey</code>, then encrypt locally. Direct <code>Encrypt</code> stops at 4 KB.</li><li>To encrypt an existing unencrypted RDS database, take a snapshot, copy it with encryption, and restore from the copy.</li></ul></div></section><section id="infra"><header class="sh"><span class="pc">18%</span><div><h2>Infrastructure</h2><p class="lede">Each control works at one layer. Match the control to the layer you need to protect.</p></div></header>
+<article class="topic" id="sg-nacl"><h3 class="tt">Security group vs NACL</h3>
+<p class="key"><b>Remember</b> Security groups <b>remember</b> connections and only allow. NACLs <b>forget</b> and can deny. To block one IP, you need the NACL.</p><div class="scroll"><table><thead><tr><th></th><th>Security group</th><th>NACL</th></tr></thead><tbody>
+<tr><td>Scope</td><td>ENI / instance</td><td>Subnet</td></tr>
+<tr><td>State</td><td>Stateful</td><td>Stateless (allow ephemeral ports back)</td></tr>
+<tr><td>Rules</td><td>Allow only</td><td>Allow and deny, evaluated in number order</td></tr>
+<tr><td>Block one IP</td><td>Can't</td><td>Yes: low-numbered deny</td></tr>
+</tbody></table></div></article><article class="topic" id="edge"><h3 class="tt">Edge and network: match the attack to the layer</h3>
+<p class="key"><b>Remember</b> Web requests → WAF. Floods → Shield. Traffic leaving the VPC → Network Firewall. DNS lookups → DNS Firewall. All accounts at once → Firewall Manager.</p><div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>What it stops or does</th><th>Remember</th></tr></thead><tbody>
+<tr><td><b>WAF</b> (layer 7)</td><td>Managed rule groups, rate-based rules, geo match, Bot Control, Fraud Control</td><td><b>Attaches to</b> CloudFront, ALB, API Gateway <b>REST</b> APIs, AppSync, Cognito user pools, App Runner, Amplify, Verified Access, Bedrock AgentCore Gateway. <b>Not</b> NLB or API Gateway HTTP APIs. Web ACLs for CloudFront and Amplify live in us-east-1. The console now calls web ACLs "protection packs".</td></tr>
+<tr><td><b>Shield Standard</b></td><td>Layer 3/4 DDoS protection</td><td>Free.</td></tr>
+<tr><td><b>Shield Advanced</b></td><td>SRT support, DDoS cost protection, automatic layer 7 mitigation with WAF, Firewall Manager policies included</td><td>$3,000/month per organization with a 1-year commitment, plus data-transfer fees.</td></tr>
+<tr><td><b>Network Firewall</b></td><td>Stateful and stateless rules, Suricata rules, domain allow/deny lists, TLS inspection</td><td>For VPC egress/ingress and inspection VPCs.</td></tr>
+<tr><td><b>Route 53 Resolver DNS Firewall</b></td><td>DNS exfiltration and malicious domains</td><td></td></tr>
+<tr><td><b>Firewall Manager</b></td><td>Org-wide policies for WAF, Shield Advanced, SGs, Network Firewall, DNS Firewall</td><td>Needs Organizations + Config.</td></tr>
+<tr><td><b>CloudFront</b></td><td>Origin Access Control for S3, field-level encryption, geo restriction</td><td>Signed <b>URL</b> = one file. Signed <b>cookies</b> = many files.</td></tr>
+</tbody></table></div></article><article class="topic" id="compute"><h3 class="tt">Compute and private access</h3>
+<p class="key"><b>Remember</b> No SSH, no public path, no long-lived credentials on the instance.</p><h4>Two kinds of VPC endpoint</h4><div class="an"><div><b>Gateway endpoint</b>S3 and DynamoDB only. Free. Added through the route table.</div><div><b>Interface endpoint</b>Most services. PrivateLink: a network interface (ENI) in your subnet.</div></div><p>Both take <b>endpoint policies</b>. Lock buckets to your VPC with <code>aws:SourceVpce</code> in the bucket policy.</p><h4>On the instance</h4><ul><li><b>Session Manager</b> replaces SSH and bastions: no inbound ports, IAM-controlled, sessions logged to S3/CloudWatch.</li><li>Enforce <b>IMDSv2</b> (session tokens) against SSRF credential theft.</li><li>Golden AMIs with <b>EC2 Image Builder</b>; patching with <b>SSM Patch Manager</b>.</li><li>Containers: ECR scanning (Inspector), GuardDuty EKS and runtime monitoring.</li></ul></article><article class="topic" id="genai"><h3 class="tt">Generative AI</h3>
+<p class="key"><b>Remember</b> Bedrock Guardrails filter <b>content</b>. IAM and SCPs decide <b>who</b> may call <b>which model</b>, and what an agent may <b>do</b>. You need both, plus logging.</p><ul><li><b>Bedrock Guardrails</b>: content filters (with prompt attacks as a category: jailbreaks, prompt injection, and prompt leakage on the Standard tier), denied topics, word filters, sensitive information filters (block or mask PII, plus your own regex), contextual grounding checks, Automated Reasoning checks.</li><li>Make guardrails mandatory with IAM policy-based enforcement on model invocation (the <code>bedrock:GuardrailIdentifier</code> condition key).</li><li><code>ApplyGuardrail</code> checks any text against a guardrail without invoking a model: use it for models outside Bedrock or for checks inside your own pipeline.</li><li>Your content isn't used to improve the base models and isn't shared with model providers. Reach Bedrock privately through a VPC endpoint.</li><li>Enable <b>model invocation logging</b> (off by default) to CloudWatch Logs and/or S3 in the same account and Region, for audit.</li><li>Least-privilege IAM on <code>bedrock:InvokeModel</code> per model ARN; SCPs to block unapproved models.</li><li>Also in scope: SageMaker AI, Q Business, Q Developer.</li></ul><h4>How much of the stack you own</h4><p>AWS's Generative AI Security Scoping Matrix sorts workloads into five scopes. The further right, the more of the stack you own and secure: from what users paste into someone else's app, to the training data and the model itself.</p><ol class="flow plain"><li><b>1. Consumer app</b>A public AI service. You control only what your people share with it.</li><li><b>2. Enterprise app</b>A SaaS product with AI features, under an enterprise agreement.</li><li><b>3. Pre-trained models</b>Your app calls a foundation model as is, for example through Bedrock.</li><li><b>4. Fine-tuned models</b>You fine-tune a model with your data. The data and the custom model are yours to protect.</li><li><b>5. Self-trained models</b>You train from scratch and own every layer.</li></ol><h4>OWASP Top 10 for LLM applications (2025): the AWS controls for each risk</h4><p>Each risk is followed by the AWS controls that limit it. Use several together: Guardrails alone cover only part of the list.</p><ol class="rk"><li><div class="rh"><p class="rt"><span class="tag r">LLM01</span><b>Prompt injection</b></p><p>Input overrides your instructions, typed by the user or hidden in a document or web page the model reads.</p></div><ul><li><b>Prompt attack filter</b> <span>Guardrails. With <code>InvokeModel</code>, it checks only user input wrapped in guardrail input tags.</span></li><li><b>Input and output guardrails</b> <span>Check what goes in and what comes out.</span></li><li><b>Least-privilege tools</b> <span>A successful injection can do little.</span></li><li><b>Model invocation logging</b> <span>Keeps prompts and responses for investigation.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM02</span><b>Sensitive information disclosure</b></p><p>The model reveals PII, secrets or another user's data.</p></div><ul><li><b>Sensitive information filters</b> <span>Guardrails. Block or mask.</span></li><li><b>Macie</b> <span>Scans the S3 data you train on or retrieve from.</span></li><li><b>KMS</b> <span>Encrypts that data at rest.</span></li><li><b>VPC endpoints</b> <span>Keep calls to Bedrock private.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM03</span><b>Supply chain</b></p><p>A compromised model, package, plugin or dataset.</p></div><ul><li><b>Approved models only</b> <span>IAM per model ARN, plus SCPs.</span></li><li><b>Software composition analysis</b> <span>With SBOMs, to know what you ship.</span></li><li><b>Infrastructure as code</b> <span>Deployments you can review and repeat.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM04</span><b>Data and model poisoning</b></p><p>Tampered training, fine-tuning or retrieval data changes behavior.</p></div><ul><li><b>Controlled data pipeline</b> <span>No direct human write access.</span></li><li><b>IAM and versioning</b> <span>On the training buckets.</span></li><li><b>S3 Object Lock</b> <span>Keeps approved training data from being changed.</span></li><li><b>Model evaluation</b> <span>Before you use a model.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM05</span><b>Improper output handling</b></p><p>Model output goes unchecked into a browser, shell, SQL query or API.</p></div><ul><li><b>Validate and encode</b> <span>Treat output as untrusted input.</span></li><li><b>Output guardrails</b> <span>Filter responses before your app uses them.</span></li><li><b>WAF</b> <span>In front of the app.</span></li><li><b>Static code analysis</b> <span>Finds unsafe handling in your code.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM06</span><b>Excessive agency</b></p><p>An agent has more tools, permissions or autonomy than its task needs.</p></div><ul><li><b>Least privilege</b> <span>For the agent role and its action groups.</span></li><li><b>User confirmation</b> <span>Asked before an action runs.</span></li><li><b>Return of control</b> <span>Your app gets the action and decides.</span></li><li><b>AgentCore Policy</b> <span>Cedar policies on tool calls at AgentCore Gateway.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM07</span><b>System prompt leakage</b></p><p>An attacker extracts the system prompt, and anything secret in it.</p></div><ul><li><b>Secrets Manager</b> <span>Keeps secrets out of prompts.</span></li><li><b>IAM</b> <span>Enforces authorization outside the model.</span></li><li><b>Prompt attack filter</b> <span>Guardrails. Detects prompt leakage on the Standard tier.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM08</span><b>Vector and embedding weaknesses</b></p><p>Retrieval returns documents the user mustn't see, or poisoned chunks.</p></div><ul><li><b>IAM</b> <span>On the knowledge base and its S3 source.</span></li><li><b>One knowledge base per tenant</b> <span>Strict separation.</span></li><li><b>Metadata filters</b> <span>Set by your app from the signed-in user, never from the prompt.</span></li><li><b>KMS</b> <span>On the vector store.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM09</span><b>Misinformation</b></p><p>Confident and fluent, but wrong.</p></div><ul><li><b>Contextual grounding check</b> <span>Guardrails. Scores grounding and relevance against a threshold.</span></li><li><b>Automated Reasoning checks</b> <span>Guardrails. Check responses against formal rules you define.</span></li><li><b>Citations</b> <span>From Knowledge Bases.</span></li><li><b>Human review</b> <span>For high-impact output.</span></li></ul></li>
+<li><div class="rh"><p class="rt"><span class="tag r">LLM10</span><b>Unbounded consumption</b></p><p>Request floods, huge prompts, runaway cost, or copying the model through its outputs.</p></div><ul><li><b>Bedrock quotas</b> <span>Tokens per minute per model, in Service Quotas.</span></li><li><b>WAF rate-based rules</b> <span>Slow down request floods.</span></li><li><b>API Gateway throttling</b> <span>Caps request rates.</span></li><li><b>AWS Budgets and CloudWatch</b> <span>Alarms on cost and usage.</span></li></ul></li>
+</ol><p class="qt">The 2025 edition is the one AWS maps in its Prescriptive Guidance. OWASP's site also shows a 2026 list with the same risks reordered, no System Prompt Leakage, and a new LLM08:2026 Hidden Context Exposure.</p><h4 class="deep">Examples</h4><div class="deep">
+<details class="ex"><summary><span class="tag">IAM</span>Make a guardrail mandatory</summary><div class="in">
+<p>Enforce the guardrail in IAM, not in application code. Attach this to the roles that call Bedrock. A request with another guardrail, or none, fails the <code>StringNotEquals</code> test and hits the explicit Deny. The condition key works on <code>InvokeModel</code>, <code>InvokeModelWithResponseStream</code>, <code>Converse</code> and <code>ConverseStream</code>.</p><div class="cbar"><button type="button" data-c="p18">Copy</button></div>
+<pre id="p18">{
+  &#34;Version&#34;: &#34;2012-10-17&#34;,
+  &#34;Statement&#34;: [
+    {
+      &#34;Sid&#34;: &#34;InvokeOnlyWithOurGuardrail&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: [&#34;bedrock:InvokeModel&#34;, &#34;bedrock:InvokeModelWithResponseStream&#34;],
+      &#34;Resource&#34;: &#34;arn:aws:bedrock:us-east-1::foundation-model/*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringEquals&#34;: {
+          &#34;bedrock:GuardrailIdentifier&#34;: &#34;arn:aws:bedrock:us-east-1:111122223333:guardrail/a1b2c3d4e5f6:1&#34;
+        }
+      }
+    },
+    {
+      &#34;Sid&#34;: &#34;DenyAnyOtherOrNoGuardrail&#34;,
+      &#34;Effect&#34;: &#34;Deny&#34;,
+      &#34;Action&#34;: [&#34;bedrock:InvokeModel&#34;, &#34;bedrock:InvokeModelWithResponseStream&#34;],
+      &#34;Resource&#34;: &#34;arn:aws:bedrock:us-east-1::foundation-model/*&#34;,
+      &#34;Condition&#34;: {
+        &#34;StringNotEquals&#34;: {
+          &#34;bedrock:GuardrailIdentifier&#34;: &#34;arn:aws:bedrock:us-east-1:111122223333:guardrail/a1b2c3d4e5f6:1&#34;
+        }
+      }
+    },
+    {
+      &#34;Sid&#34;: &#34;ApplyTheGuardrail&#34;,
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: &#34;bedrock:ApplyGuardrail&#34;,
+      &#34;Resource&#34;: &#34;arn:aws:bedrock:us-east-1:111122223333:guardrail/a1b2c3d4e5f6&#34;
+    }
+  ]
+}</pre><ul><li><code>:1</code> pins guardrail version 1. Use <code>ArnLike</code> with <code>:*</code> to allow any numbered version.</li><li>A caller can still use guardrail input tags to leave parts of the <em>prompt</em> unchecked. The guardrail always applies to the <em>response</em>.</li><li><code>RetrieveAndGenerate</code>, <code>InvokeAgent</code> and <code>InvokeInlineAgent</code> make some model calls without a guardrail, so a role restricted like this gets AccessDenied on them.</li></ul></div></details><details class="ex"><summary><span class="tag r">Guardrail</span>Prompt attack filtering needs input tags</summary><div class="in">
+<p>With the Invoke APIs, the filter checks only user input wrapped in guardrail input tags, so your own system prompt isn't flagged. No tags, no prompt-attack filtering. Wrap the user's text in <code>&lt;amazon-bedrock-guardrails-guardContent_xyz&gt;</code> tags, where <code>xyz</code> is the tag suffix you pass in the request's <code>amazon-bedrock-guardrailConfig</code>.</p></div></details><details class="ex"><summary><span class="tag r">RAG</span>A knowledge-base chatbot that stays on its sources</summary><div class="in">
+<ul><li><b>Wrong answers (LLM09)</b>: a contextual grounding check scores each response for <em>grounding</em> (is it backed by the retrieved source?) and <em>relevance</em> (does it answer the question?). Responses under your threshold (0 to 0.99) are blocked. Start around 0.7.</li><li><b>Leaky retrieval (LLM08)</b>: metadata filters limit which documents a query can return. Your application sets them from the signed-in user, so a prompt can't widen them. For strict separation, give each tenant its own knowledge base.</li><li><b>PII in the corpus (LLM02)</b>: run Macie on the source bucket before ingestion, and mask PII in responses with a sensitive information filter.</li></ul></div></details><details class="ex"><summary><span class="tag r">Agent</span>An agent that can't run wild</summary><div class="in">
+<p>An agent can issue refunds. Limit what it may do, not just what it may say (LLM06):</p><ul><li>The agent's service role and each action group get only the APIs that task needs.</li><li><b>User confirmation</b> on the refund action makes the agent ask the user to confirm or deny before it acts.</li><li><b>Return of control</b> sends the action and its parameters back to your application in the <code>InvokeAgent</code> response, instead of to a Lambda function. Your code checks it and runs it.</li><li>With AgentCore, <b>AgentCore Policy</b> checks every tool call that passes through AgentCore Gateway against Cedar policies before the tool runs.</li></ul></div></details><details class="ex"><summary><span class="tag">Data</span>How long prompts are kept</summary><div class="in">
+<p>Bedrock never shares your content with model providers, in any mode. How long AWS keeps inputs and outputs depends on the <b>data retention</b> mode you set per Region for the account, or per project:</p><div class="scroll"><table class="stack"><thead><tr><th>Mode</th><th>What AWS keeps</th></tr></thead><tbody>
+<tr><td><code>none</code></td><td>Nothing written to durable storage (zero data retention)</td></tr>
+<tr><td><code>default</code></td><td>Inputs and outputs may be kept for abuse detection; the model's own policy applies</td></tr>
+<tr><td><code>aws_review</code></td><td>Up to 30 days, for automated or human review. Some models require it.</td></tr>
+</tbody></table></div><p class="qt">The effective mode is the first one set, from project to account to the model's default. New accounts and projects start at <code>inherit</code>.</p></div></details></div><h4>Keep secrets out of the system prompt</h4><p>Assume the system prompt will leak (LLM07). Let a tool fetch credentials from Secrets Manager, so they stay with code you control. IAM or the application, not the model, decides what each user may see.</p><details class="src"><summary>Sources</summary><p><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM 2025</a>, <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/owasp-top-ten.html">AWS mapping to the OWASP Top 10 for LLMs</a>, <a href="https://aws.amazon.com/blogs/machine-learning/architect-defense-in-depth-security-for-generative-ai-applications-using-the-owasp-top-10-for-llms/">defense in depth with the OWASP Top 10 for LLMs</a>, <a href="https://aws.amazon.com/ai/security/generative-ai-scoping-matrix/">Generative AI Security Scoping Matrix</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html">guardrail policies</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-permissions-id.html">enforcing a guardrail</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html">prompt attacks</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html">contextual grounding</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html">ApplyGuardrail</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html">invocation logging</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html">data retention</a>, <a href="https://aws.amazon.com/bedrock/security-compliance/">Bedrock security and privacy</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html">knowledge base filters</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html">user confirmation</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html">return of control</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html">AgentCore Policy</a>, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html">Bedrock quotas</a>, <a href="https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html">Macie</a>.</p></details></article><article class="topic" id="ssm-docs"><h3 class="tt">SSM documents: every runbook is a document, not the reverse</h3>
+<p class="key"><b>Remember</b> A <b>Command</b> document works <em>inside</em> your nodes. A <b>runbook</b> (type <code>Automation</code>) works <em>across</em> AWS.</p><p>An SSM document is any JSON or YAML definition Systems Manager acts on.</p><div class="an"><div><b>Pick a Command document</b>One job <em>inside</em> your managed nodes: run a shell or PowerShell script, or apply a configuration, through Run Command.</div><div><b>Pick a runbook</b>A workflow <em>across</em> AWS: call APIs, wait for approval, branch on a result, and run a Command document as one of its steps.</div></div><div class="scroll"><table class="stack"><thead><tr><th></th><th>Command document</th><th>Runbook (Automation document)</th></tr></thead><tbody>
+<tr><td>Acts on</td><td>The operating system of managed nodes</td><td>AWS resources through their APIs, and nodes through <code>aws:runCommand</code></td></tr>
+<tr><td>Needs SSM Agent</td><td>Yes</td><td>Only for steps that run commands on a node</td></tr>
+<tr><td>Runs as</td><td>The agent: root on Linux, SYSTEM on Windows</td><td>The assume role you give it. With none, <b>the permissions of whoever started it</b></td></tr>
+<tr><td>Typical jobs</td><td>Scripts, agent installs, OS settings</td><td>AMI creation, instance restarts, Config remediation, isolating an instance</td></tr>
+<tr><td>Ready-made</td><td><code>AWS-RunShellScript</code>, <code>AWS-RunPowerShellScript</code></td><td><code>AWS-*</code>, <code>AWSSupport-*</code>, <code>AWSConfigRemediation-*</code></td></tr>
+</tbody></table></div><h4>Security points</h4><ul><li><b>Give runbooks a dedicated assume role.</b> Then a low-privilege operator can start an approved fix without holding its permissions, and an admin doesn't lend it theirs.</li><li><b>Scope <code>ssm:SendCommand</code> to named documents and nodes.</b> Anyone who can send <code>AWS-RunShellScript</code> to a node is effectively root on it.</li><li><b>Block public sharing</b> of documents. It is set per account <em>and</em> per Region, and it doesn't undo existing public shares. Security Hub CSPM checks both: SSM.4 (no public documents, Critical) and SSM.7 (block setting on).</li><li><b>Human approval</b>: the <code>aws:approve</code> step pauses a runbook, 7 days by default and 30 at most. It isn't supported in multi-account or multi-Region automations.</li></ul><details class="deep"><summary>Document types to recognize</summary><div class="in">
+<div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Schema</th><th>Used by</th><th>What it holds</th></tr></thead><tbody>
+<tr><td><code>Command</code></td><td>2.2 for new ones; 1.2 and 2.0 still valid</td><td>Run Command, State Manager, Maintenance Windows</td><td>Commands or configuration for nodes</td></tr>
+<tr><td><code>Automation</code></td><td><span class="fix">Must be 0.3</span></td><td>Automation, State Manager, Maintenance Windows</td><td>Runbook steps, inputs and the assume role</td></tr>
+<tr><td><code>Session</code></td><td>1.0</td><td>Session Manager</td><td>Session type (shell, port forwarding, SSH tunnel) and preferences such as logging</td></tr>
+<tr><td><code>Policy</code></td><td>2.0 or later</td><td>State Manager</td><td><span class="fix">Inventory collection, not an IAM policy</span></td></tr>
+<tr><td><code>ChangeCalendar</code></td><td>iCalendar 2.0 data</td><td>Change Calendar</td><td>Windows when automations may or may not make changes</td></tr>
+<tr><td><code>Package</code></td><td></td><td>Distributor</td><td>Software to install on nodes</td></tr>
+</tbody></table></div></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/documents.html">document types</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-schemas-features.html">schema versions</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/running-simple-automations.html">automation permissions</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-action-approve.html">aws:approve</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/documents-ssm-sharing.html">document sharing</a>, <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/ssm-controls.html">SSM controls</a>.</p></details></article><div class="check"><h3>Key points</h3><ul><li>Block a single IP at the subnet with a low-numbered NACL deny rule. Security groups can't deny.</li><li>WAF can't attach to an API Gateway HTTP API. Put CloudFront with WAF in front.</li><li>A gateway endpoint gives private S3 access for free.</li><li>An SSM Automation runbook with its own assume role lets an operator run a fix without holding its permissions.</li></ul></div></section><section id="detect"><header class="sh"><span class="pc">16%</span><div><h2>Detection</h2><p class="lede">Most detection needs come down to one service whose data source fits.</p></div></header>
+<article class="topic" id="detect-services"><h3 class="tt">Detection services by data source</h3>
+<p class="key"><b>Remember</b> Pick the service whose <b>data source</b> covers what you need to see: API calls, IP traffic, DNS, configuration, software versions or S3 contents.</p><div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>What it does</th><th>Use it for</th></tr></thead><tbody>
+<tr class="grp"><th colspan="3">Detect threats</th></tr>
+<tr><td><b>GuardDuty</b></td><td>ML threat detection from CloudTrail, VPC Flow Logs and DNS logs (no need to enable them yourself), plus S3, EKS, runtime, RDS login and Malware Protection for EC2/S3.</td><td>Crypto-mining, unusual API calls, known malicious IPs, stolen credentials</td></tr>
+<tr class="grp"><th colspan="3">Investigate activity</th></tr>
+<tr><td><b>CloudTrail</b></td><td>API audit. Management events on by default; data events (S3 object, Lambda invoke) cost extra. Organization trail; log file integrity validation (SHA-256 digests); Insights for unusual volume.</td><td>Tracing who did what, with logs you can prove are unaltered</td></tr>
+<tr><td><b>CloudTrail Lake</b></td><td>Managed event data store you query with SQL; long retention. <span class="fix">Closed to new customers since May 31, 2026</span>; existing customers keep it, and AWS points new ones to CloudWatch.</td><td>SQL over audit events without building Athena</td></tr>
+<tr><td><b>VPC Flow Logs</b></td><td>IP-level metadata (accept/reject), no payloads.</td><td>Rejected traffic and which IP talked to which. For payloads, use Traffic Mirroring.</td></tr>
+<tr><td><b>Route 53 Resolver query logs</b></td><td>DNS queries from VPCs.</td><td>Seeing which domains an instance resolved</td></tr>
+<tr><td><b>Detective</b></td><td>Behavior graph for investigation: root cause, scope, timeline.</td><td>Visualizing how far an incident spread</td></tr>
+<tr class="grp"><th colspan="3">Check posture</th></tr>
+<tr><td><b>Security Hub CSPM</b></td><td>The original Security Hub, renamed: posture checks against FSBP, CIS, PCI DSS, NIST; aggregates findings in ASFF; automation rules.</td><td>Compliance scores, CIS benchmark and misconfiguration checks</td></tr>
+<tr><td><b>Config</b></td><td>Resource configuration history and compliance rules; conformance packs; auto-remediation with SSM Automation.</td><td>Past compliance, configuration changes and automatic fixes</td></tr>
+<tr><td><b>Inspector</b></td><td>Continuous CVE scanning of EC2 (SSM agent or agentless), ECR images, Lambda; Code Security for GitHub/GitLab repos and Lambda code; SBOM export.</td><td>Software vulnerabilities and network reachability</td></tr>
+<tr><td><b>Macie</b></td><td>Finds PII and sensitive data in S3; flags public or unencrypted buckets.</td><td>Classifying data in S3</td></tr>
+<tr class="grp"><th colspan="3">Correlate and alert</th></tr>
+<tr><td><b>Security Hub</b> (GA Dec 2025)</td><td>Unified layer that correlates GuardDuty, Inspector, Security Hub CSPM and Macie into prioritized <b>exposure</b> findings, in OCSF. Needs CSPM and Inspector on for exposures.</td><td>One prioritized view of risk across services</td></tr>
+<tr><td><b>Security Lake</b></td><td>Centralizes security logs into your S3 in <b>OCSF</b> format for subscribers and SIEMs.</td><td>A normalized data lake for a SIEM</td></tr>
+<tr><td><b>CloudWatch</b></td><td>Logs, metric filters, alarms, Logs Insights; unified agent for OS logs.</td><td>Alerting on log events, such as a root login (metric filter + alarm, or EventBridge)</td></tr>
+<tr><td><b>Managed Grafana / User Notifications</b></td><td>Dashboards across sources / central alert delivery for AWS events.</td><td>Shared dashboards and one place for notifications</td></tr>
+</tbody></table></div><p><b>Across many accounts:</b> enable GuardDuty, Security Hub, Macie, Inspector and Detective with a <b>delegated administrator</b> (usually the Security/Audit account), not the management account.</p><details class="src"><summary>Source for CloudTrail Lake</summary><p><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html">CloudTrail Lake availability change</a></p></details></article><article class="topic" id="lambda-logs"><h3 class="tt">Missing Lambda logs: where to look</h3>
+<p class="key"><b>Remember</b> Logs missing from <b>every</b> invocation point to the execution role. Partial gaps point to the code, quotas or throttling.</p><div class="scroll"><table class="stack"><thead><tr><th>What you see</th><th>Likely cause</th><th>Check</th></tr></thead><tbody>
+<tr><td>No logs from <b>any</b> invocation</td><td>The execution role can't write logs</td><td><code>AWSLambdaBasicExecutionRole</code>, or <code>logs:CreateLogGroup</code>, <code>logs:CreateLogStream</code> and <code>logs:PutLogEvents</code>. Allow 5 to 10 minutes for logs to appear.</td></tr>
+<tr><td>Lambda's own lines, but not <b>yours</b></td><td>The function ended before your output was sent</td><td>Search the log group for <code>Status: timeout</code>, or <code>Task timed out</code> in the legacy format. In Node.js, await every promise.</td></tr>
+<tr><td>Gaps during <b>busy periods</b>, permissions fine</td><td>Account reached a CloudWatch Logs quota, or one log stream passed 2 MB/s and Lambda dropped logs</td><td>Service Quotas for <code>PutLogEvents</code> and <code>CreateLogStream</code>; <code>logsDropped</code> events if you use JSON logs.</td></tr>
+<tr><td>Requests rejected, and <b>no log at all</b></td><td>Throttling</td><td>The <code>Throttles</code> metric. Throttled requests don't count in <code>Invocations</code> or <code>Errors</code>.</td></tr>
+</tbody></table></div><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/lambda/latest/dg/troubleshooting-execution.html">missing Lambda logs</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html">Lambda metrics</a>, <a href="https://repost.aws/knowledge-center/lambda-verify-invocation-timeouts">finding timeouts in logs</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/troubleshooting-configuration.html">async work after the handler returns</a>.</p></details></article><div class="check"><h3>Key points</h3><ul><li>Macie finds sensitive data such as credit card numbers in S3. GuardDuty finds threats, and Inspector finds software vulnerabilities.</li><li>Config shows whether a resource was compliant at a past date, from its configuration history.</li><li>GuardDuty doesn't need VPC Flow Logs enabled. It reads its own copy of the data.</li><li>CloudTrail log file integrity validation (SHA-256 digests) proves that logs weren't altered.</li></ul></div></section><section id="ir"><header class="sh"><span class="pc">14%</span><div><h2>Incident response</h2><p class="lede">Order matters in incident response, so learn these runbooks as sequences.</p></div></header>
+<article class="topic" id="ir-runbook"><h3 class="tt">Compromised EC2 instance: the order to learn</h3>
+<p class="key"><b>Remember</b> Record, remove, protect, <b>capture, then isolate</b>, revoke, analyze. Never terminate: you lose memory and evidence.</p><ol class="flow"><li><b>Record</b>Instance ID, tags, ENIs, IAM role, SGs.</li><li><b>Remove from production</b>Detach from the ASG without decrementing; target groups deregister it.</li><li><b>Protect</b>Termination protection, only after detaching: Auto Scaling ignores it.</li><li><b>Capture</b>Memory first, then multi-volume EBS snapshots.</li><li><b>Isolate</b>Allow-all SG, then a no-rule forensic SG. NACL deny for live sessions.</li><li><b>Revoke</b>Revoke the instance role's active sessions.</li><li><b>Analyze</b>AMI with <code>--no-reboot</code>, or share snapshots to the forensics account. Investigate in isolation.</li></ol><h4>When the order changes</h4><div class="an"><div><b>Capture first, then isolate</b>When evidence comes first. Memory is the most volatile evidence. Cutting the network ends live connections and can break the SSM capture itself.</div><div><b>Contain first</b>When data is leaving or the attack is still spreading. A middle ground: an isolation SG that allows only HTTPS to the SSM and S3 VPC endpoints while you capture memory.</div></div><p>AWS's Automated Forensics Orchestrator for EC2 follows the first: identify → capture memory and disk → isolate → analyze → report. Isolation runs after acquisition, and only for the selected Security Hub action.</p><p><b>Changing a security group doesn't drop connections it is already tracking.</b> Add a NACL deny to cut them at once.</p></article><article class="topic" id="ec2-forensics"><h3 class="tt">EC2 forensics, step by step</h3>
+<p class="key"><b>Remember</b> Preserve volatile evidence first, and never analyze the <b>original</b>.</p><details class="deep"><summary>The full procedure as commands</summary><div class="in">
+<p>Example IDs throughout. Detach from the ASG <b>before</b> turning on termination protection: that protection doesn't stop Auto Scaling from terminating an unhealthy instance or one picked for scale-in.</p><div class="cbar"><button type="button" data-c="p10">Copy</button></div>
+<pre id="p10">ID=i-0abc123; ASG=prod-web-asg
+TG=arn:aws:elasticloadbalancing:us-east-1:111122223333:targetgroup/web/0abc
+
+# 1  Record the evidence trail
+aws ec2 describe-instances --instance-ids $ID &gt; ir-metadata.json
+aws ec2 create-tags --resources $ID --tags Key=Status,Value=Quarantined Key=Case,Value=IR-2026-001
+
+# 2  Out of production: the ASG launches a replacement, target groups deregister it
+aws autoscaling detach-instances --instance-ids $ID \
+  --auto-scaling-group-name $ASG --no-should-decrement-desired-capacity
+aws elbv2 describe-target-health --target-group-arn $TG
+
+# 3  Protect it (only now: Auto Scaling ignores termination protection)
+aws ec2 modify-instance-attribute --instance-id $ID --disable-api-termination
+aws ec2 modify-instance-attribute --instance-id $ID --instance-initiated-shutdown-behavior Value=stop
+aws ec2 modify-instance-attribute --instance-id $ID \
+  --block-device-mappings &#39;[{&#34;DeviceName&#34;:&#34;/dev/xvda&#34;,&#34;Ebs&#34;:{&#34;DeleteOnTermination&#34;:false}}]&#39;
+
+# 4  Memory: capture through SSM with LiME or AVML to the evidence bucket.
+#    Do it now: steps 6 and 7 cut the network and the role that SSM needs.
+
+# 5  Disks: one crash-consistent snapshot per attached volume
+aws ec2 create-snapshots --instance-specification InstanceId=$ID,ExcludeBootVolume=false \
+  --copy-tags-from-source volume --description &#34;IR-2026-001 evidence&#34;
+
+# 6  Isolate: a zero-rule SG, applied after an allow-all SG so live flows become untracked
+aws ec2 create-security-group --group-name ir-isolation --description &#34;IR isolation&#34; --vpc-id vpc-0123
+aws ec2 revoke-security-group-egress --group-id sg-isolation \
+  --ip-permissions &#39;[{&#34;IpProtocol&#34;:&#34;-1&#34;,&#34;IpRanges&#34;:[{&#34;CidrIp&#34;:&#34;0.0.0.0/0&#34;}]}]&#39;
+aws ec2 modify-instance-attribute --instance-id $ID --groups sg-allowall
+aws ec2 modify-instance-attribute --instance-id $ID --groups sg-isolation
+
+# 7  Contain credentials: remove the instance profile, then revoke the role&#39;s sessions
+aws ec2 describe-iam-instance-profile-associations --filters Name=instance-id,Values=$ID
+aws ec2 disassociate-iam-instance-profile --association-id iip-assoc-0abc
+
+# 8  AMI, without the default reboot
+aws ec2 create-image --instance-id $ID --name IR-2026-001-forensic --no-reboot
+
+# 9  Forensic copy in the isolated subnet (no internet gateway or NAT route)
+aws ec2 run-instances --image-id ami-forensic --subnet-id subnet-isolated \
+  --security-group-ids sg-forensic --instance-type m5.xlarge</pre></div></details><details class="deep"><summary>Why each step, and its catch</summary><div class="in">
+<div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Why</th><th>Catch</th></tr></thead><tbody>
+<tr><td>1 Record</td><td>Chain of custody: instance ID, ENIs, SGs, role, finding ID.</td><td>Capture metadata before anything changes it.</td></tr>
+<tr><td>2 Detach from ASG</td><td>Not decrementing desired capacity makes the ASG launch a clean replacement; attached target groups deregister the instance after connection draining.</td><td>A target group registered outside the ASG needs <code>deregister-targets</code>. Standby also removes it from traffic but keeps it in the group.</td></tr>
+<tr><td>3 Protect</td><td>Stops a person or API call terminating the evidence; volumes survive termination.</td><td>Doesn't stop Auto Scaling, and doesn't stop an OS shutdown when shutdown behavior is <code>terminate</code>: set it to <code>stop</code>.</td></tr>
+<tr><td>4 Memory</td><td>The only copy of running processes, connections and in-memory malware.</td><td>The AMI and snapshots never contain it.</td></tr>
+<tr><td>5 Snapshots</td><td><code>create-snapshots</code> takes all volumes at the same moment and fails the set together.</td><td>Tag the set; it is restored as a set.</td></tr>
+<tr><td>6 Isolate</td><td>New SGs start with an allow-all egress rule, so revoke it. <code>--groups</code> replaces every SG on the primary interface.</td><td>SG changes don't cut tracked connections. Allow-all first, then zero rules; add a NACL deny for an instant cut. The instance stays in its subnet.</td></tr>
+<tr><td>7 Credentials</td><td>Credentials stolen from IMDS stay valid until they expire.</td><td>Revoking the role's active sessions also hits every other instance using that role until they refresh credentials.</td></tr>
+<tr><td>8 AMI</td><td>Lets you launch the forensic copy in one step.</td><td>Without <code>--no-reboot</code>, EC2 shuts down and reboots the instance: memory gone, attacker warned.</td></tr>
+<tr><td>9 Forensic copy</td><td>Analysis never touches production; ideally in a separate forensics account (share snapshots and grant the KMS key).</td><td>Booting the AMI can start the malware again. Safer: attach volumes made from the snapshots to a clean workstation and mount read-only (<code>ro,noload</code> ext4, <code>ro,norecovery</code> XFS).</td></tr>
+</tbody></table></div></div></details><details class="deep"><summary>What an AMI contains, and why to snapshot separately</summary><div class="in">
+<div class="an"><div><b>Included</b>Creating an AMI takes one snapshot of the root volume and of every other attached EBS volume, unless you exclude one in the block device mapping. The AMI alone gives you every disk.</div><div><b>Not included</b>RAM, instance store volumes, or anything written after the snapshot started.</div></div><ul><li><b>Why snapshot separately anyway:</b> a standalone snapshot is independent evidence you can copy, share and hash. Snapshots behind an AMI can't be deleted while it's registered, so they're tied to its lifecycle.</li><li>Snapshotting first preserves the disks as early as possible, and lets you analyze them without booting the compromised OS.</li></ul></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/solutions/latest/automated-forensics-orchestrator-for-amazon-ec2/forensic-investigation-and-reporting-service.html">Forensics Orchestrator flow</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_ChangingDisableAPITermination.html">termination protection</a>, <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/detach-instance-asg.html">detach from an ASG</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html">connection tracking</a>, <a href="https://docs.aws.amazon.com/cli/latest/reference/ec2/create-snapshots.html">create-snapshots</a>, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/creating-an-ami-ebs.html">creating an EBS-backed AMI</a>, <a href="https://docs.aws.amazon.com/guardduty/latest/ug/compromised-ec2.html">GuardDuty EC2 remediation</a>.</p></details></article><article class="topic" id="ir-creds"><h3 class="tt">Compromised credentials</h3>
+<p class="key"><b>Remember</b> Access key → <b>deactivate</b>. Role session → <b>revoke active sessions</b>. Then look for what the attacker left behind.</p><ul><li>Access key leaked: <b>deactivate</b> (don't delete yet), check CloudTrail for what it did, rotate, then delete.</li><li>Role sessions stolen: <b>Revoke active sessions</b> on the role, which attaches a deny on <code>aws:TokenIssueTime</code> earlier than now.</li><li>Root used: rotate password, check MFA, review CloudTrail, inform AWS if keys exist (they shouldn't).</li><li>Check for persistence: new IAM users, keys, roles, Lambda functions, and changes to trails.</li></ul></article><article class="topic" id="ir-prepare"><h3 class="tt">Automate, prepare and recover</h3>
+<p class="key"><b>Remember</b> Finding → EventBridge → action. That chain is behind most automatic responses.</p><h4>Automate</h4><ul><li>Finding → <b>EventBridge</b> rule → Lambda / <b>SSM Automation</b> / Step Functions.</li><li>Security Hub custom actions and automation rules; Config remediation.</li><li><b>Automated Forensics Orchestrator for EC2</b>: AWS solution for isolation and evidence capture.</li></ul><h4>Prepare and recover</h4><ul><li>Dedicated <b>forensics account</b> with pre-built IR roles, AMIs and isolated VPC.</li><li><b>Fault Injection Service</b>: game-days and chaos testing of response.</li><li><b>Resilience Hub</b>: RTO/RPO assessment. <b>Application Recovery Controller</b>: routing control and zonal shift.</li><li><b>AWS Backup</b> Vault Lock (WORM) and logically air-gapped vaults against ransomware.</li><li><b>S3 Object Lock</b>: <em>governance</em> mode (privileged users can bypass) vs <em>compliance</em> mode (no one, not even root, until retention ends). Legal hold has no expiry.</li><li>Report AWS abuse via the AWS Trust &amp; Safety team; Shield Advanced customers engage the SRT.</li></ul></article><div class="check"><h3>Key points</h3><ul><li>Detach from the Auto Scaling group before enabling termination protection. Auto Scaling ignores that protection and can still terminate the instance.</li><li>An AMI never contains RAM or instance store data.</li><li><code>create-image</code> reboots the instance by default, so memory is lost. Use <code>--no-reboot</code>.</li><li>When a role's temporary credentials are stolen, revoke the role's active sessions. Deleting an access key isn't enough: those credentials stay valid until they expire.</li></ul></div></section><section id="gov"><header class="sh"><span class="pc">14%</span><div><h2>Governance</h2><p class="lede">Prevent with policy, detect with Config, and know who supplies the evidence.</p></div></header>
+<article class="topic" id="org-policies"><h3 class="tt">Organizations policy types</h3>
+<p class="key"><b>Remember</b> SCP and RCP cap <b>permissions</b>. Declarative policies fix the <b>configuration</b> itself, whatever API is used.</p><div class="scroll"><table><thead><tr><th>Policy</th><th>Controls</th></tr></thead><tbody>
+<tr><td><b>SCP</b></td><td>Max permissions of principals in member accounts</td></tr>
+<tr><td><b>RCP</b></td><td>Max permissions on resources, including from outside the org</td></tr>
+<tr><td><b>Declarative</b></td><td>Desired EC2/VPC/EBS configuration enforced in the service control plane, even against service-linked roles and future APIs (VPC Block Public Access, AMI block public access, serial console access, snapshot block public access, IMDS defaults)</td></tr>
+<tr><td><b>AI services opt-out</b></td><td>Stop AWS AI services from storing or using your content for improvement</td></tr>
+<tr><td><b>Tag</b></td><td>Standardized tag keys and values</td></tr>
+<tr><td><b>Backup</b></td><td>Org-wide AWS Backup plans</td></tr>
+</tbody></table></div></article><article class="topic" id="landing-zone"><h3 class="tt">Landing zone and audit</h3>
+<p class="key"><b>Remember</b> Control Tower <b>sets up</b>, Config <b>checks</b>, Audit Manager <b>collects evidence</b>, Artifact holds <b>AWS's own</b> reports.</p><h4>Three kinds of Control Tower control</h4><ol class="flow plain"><li><b>Proactive</b>CloudFormation hooks. Blocks before deploy.</li><li><b>Preventive</b>SCP or RCP. Blocks the API call.</li><li><b>Detective</b>Config rules. Reports after the fact.</li></ol><ul><li><b>Control Tower</b>: landing zone with Log Archive and Audit accounts.</li><li><b>Audit Manager</b>: continuous evidence collection mapped to frameworks (SOC 2, PCI, HIPAA). Closed to new customers since April 30, 2026; AWS now points new users to Config conformance packs.</li><li><b>AWS Artifact</b>: download AWS's own compliance reports and agreements (BAA).</li><li><b>Config conformance packs</b> + aggregator for org-wide compliance.</li><li><b>CloudFormation Guard</b>, StackSets, Service Catalog for approved, consistent deployments.</li><li>Supply chain: Inspector Code Security and SBOM export, Q Developer code reviews, AWS Signer for code signing. CodeGuru Security was discontinued on November 20, 2025; its replacements are Inspector Code Security and Q Developer.</li><li>Shared responsibility shifts with the service: on EC2 you patch the OS, on Lambda/RDS AWS does.</li></ul></article><article class="topic" id="cfn-protect"><h3 class="tt">Protecting a CloudFormation stack</h3>
+<p class="key"><b>Remember</b> <b>Stack policies</b> act only during updates, <b>termination protection</b> only on stack deletion, and <b>IAM</b> on every call.</p><h4>A stack update passes three separate checks</h4><ol class="flow"><li><b>IAM</b>Checks that the caller may use <code>UpdateStack</code>.</li><li><b>Stack policy</b>Checks that this kind of update is allowed on the resource.</li><li><b>Service role</b>Its permissions decide what CloudFormation can change. With no role, it uses the caller's permissions.</li></ol><h4>What a stack policy can block</h4><div class="scroll"><table class="stack"><thead><tr><th>Action</th><th>What happens</th><th>Physical ID</th></tr></thead><tbody>
+<tr><td><code>Update:Modify</code></td><td>Changed in place, with or without interruption</td><td>Stays the same</td></tr>
+<tr><td><code>Update:Replace</code></td><td>New resource created, old one deleted</td><td>Can change</td></tr>
+<tr><td><code>Update:Delete</code></td><td>Removed from the stack</td><td>Gone</td></tr>
+</tbody></table></div><p>The <b>logical ID</b> is the name in the template. The <b>physical ID</b> is the real resource, such as <code>i-0abc123</code>.</p><h4>The right protection for each threat</h4><div class="scroll"><table class="stack"><thead><tr><th>Threat</th><th>Use</th></tr></thead><tbody>
+<tr><td>An update replaces or removes a resource</td><td><b>Stack policy</b></td></tr>
+<tr><td>Someone deletes the whole stack</td><td><b>Termination protection</b>, plus IAM on <code>cloudformation:DeleteStack</code>. The stack policy doesn't apply.</td></tr>
+<tr><td>Someone changes the resource in the console or CLI</td><td><b>IAM or an SCP</b>. The stack policy doesn't apply, and the change causes <b>drift</b>.</td></tr>
+<tr><td>The data must outlive the stack</td><td><code>DeletionPolicy: Retain</code></td></tr>
+<tr><td>You want to see the effect first</td><td><b>Change set</b></td></tr>
+<tr><td>A resource breaks a compliance rule</td><td><b>Guard</b> checks the template; <b>Hooks</b> can block it before provisioning</td></tr>
+</tbody></table></div><details class="deep"><summary>Limits of stack policies and service roles</summary><div class="in">
+<ul><li><span class="fix">A service role doesn't restrict users by itself.</span> Anyone who can update the stack uses that role, even without <code>iam:PassRole</code>. Limit <code>UpdateStack</code>, <code>SetStackPolicy</code> and <code>PassRole</code> with IAM too.</li><li><span class="fix">AWS calls a stack policy a fail-safe against accidents, not access control.</span> Anyone allowed <code>SetStackPolicy</code> can change it.</li><li>A stack policy applies to everyone: its <code>Principal</code> must be <code>"*"</code>.</li><li><b>For a one-time protected change,</b> pass a temporary policy with <code>--stack-policy-during-update-body</code>. It lasts for that update only, and needs <code>SetStackPolicy</code> permission.</li></ul></div></details><details class="deep"><summary>The stack policy, and why it needs an Allow</summary><div class="in">
+<p>With no stack policy, every update is allowed. Once you set one, anything not allowed is denied, so a policy with only the Deny would block everything. You can edit a stack policy later but never remove it.</p><div class="cbar"><button type="button" data-c="p17">Copy</button></div>
+<pre id="p17">{
+  &#34;Statement&#34;: [
+    {
+      &#34;Effect&#34;: &#34;Deny&#34;,
+      &#34;Action&#34;: [&#34;Update:Replace&#34;, &#34;Update:Delete&#34;],
+      &#34;Principal&#34;: &#34;*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;
+    },
+    {
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: &#34;Update:*&#34;,
+      &#34;Principal&#34;: &#34;*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;
+    }
+  ]
+}</pre></div></details><details class="deep"><summary>If you know Terraform</summary><div class="in">
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>CloudFormation</th><th>Terraform</th></tr></thead><tbody>
+<tr><td><b>State</b></td><td>Kept by AWS in the stack</td><td>A state file you store, lock and secure, or HCP Terraform</td></tr>
+<tr><td><b>Preview</b></td><td>Change set</td><td><code>terraform plan</code></td></tr>
+<tr><td><b>Drift</b></td><td>Usually a separate drift detection step</td><td>Checked on each <code>plan</code> by default</td></tr>
+<tr><td><b>Failed change</b></td><td>Rolls back by default</td><td>No automatic rollback</td></tr>
+<tr><td><b>Protect a resource</b></td><td>Stack policy, <code>DeletionPolicy</code></td><td><code>prevent_destroy</code>, which stops working if you delete the resource block</td></tr>
+<tr><td><b>Policy as code</b></td><td>Guard and Hooks, <em>not</em> stack policies</td><td>Sentinel or OPA</td></tr>
+</tbody></table></div></div></details><details class="src"><summary>Sources</summary><p><a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html">stack policies</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html">service role</a>, <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html">CloudFormation best practices</a>, <a href="https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle">Terraform lifecycle rules</a>.</p></details></article><div class="check"><h3>Key points</h3><ul><li>A stack policy applies only during stack updates. To stop someone deleting the whole stack, use termination protection and IAM.</li><li>AWS Artifact is where you get AWS's SOC 2 report.</li><li>A proactive Control Tower control, built on CloudFormation hooks, stops a bad resource before it is deployed.</li><li>You patch the operating system on EC2. AWS patches it on RDS.</li></ul></div></section><section id="traps"><header class="sh"><div><h2>Common traps</h2><p class="lede">Each one corrects something that sounds right but is not.</p></div></header>
+<div class="tg"><h3>IAM</h3><dl><dt>SCPs don't touch the management account</dt><dd>Or service-linked roles. Keep workloads out of the management account.</dd><dt>SCPs and RCPs never grant</dt><dd>They only set the ceiling. Something else must still allow.</dd><dt>SCP Allows aren't inherited; Denies are</dt><dd>An Allow must sit at the root, every OU and the account. A Deny anywhere above applies below.</dd><dt>SCPs on one level add up; levels narrow</dt><dd>FullAWSAccess beside your allow-list SCP cancels it. One on a higher level doesn't.</dd><dt>Recreating a role breaks policies that name it</dt><dd>A role ARN in Principal is saved as a unique ID, in bucket policies and trust policies alike. An aws:PrincipalArn condition stays an ARN.</dd><dt>Role chaining caps sessions at 1 hour</dt><dd>A role that assumes another role can't get longer, whatever the role's maximum session duration.</dd><dt>Verified Access starts closed</dt><dd>With no Cedar policy defined, every request is blocked.</dd><dt>aws:SourceIp is empty through VPC endpoints</dt><dd>IP conditions silently fail there; use aws:VpcSourceIp or aws:SourceVpce.</dd><dt>You can't write an Allow in an RCP</dt><dd>Customer RCPs are Deny-only; RCPFullAWSAccess can't be detached.</dd><dt>PassRole never appears in CloudTrail</dt><dd>It is a permission, not an API call. Look at the event that set the role, such as CreateFunction.</dd><dt>PassRole doesn't work across accounts</dt><dd>The role must be in the same account as the service that uses it.</dd></dl></div>
+<div class="tg"><h3>Data protection</h3><dl><dt>AWS managed keys can't go cross-account</dt><dd>Their key policy is fixed. Cross-account encryption always needs a customer managed key.</dd><dt>Asymmetric, HMAC and custom-store keys don't auto-rotate</dt><dd>Rotate manually: new key, repoint the alias.</dd><dt>Deleting imported key material isn't deleting the key</dt><dd>Material goes at once, per Region; the KMS key stays in PendingImport, and reimporting the same material revives it.</dd><dt>Same imported material doesn't make two keys interchangeable</dt><dd>Symmetric ciphertext only opens with the key that made it. Asymmetric and HMAC keys are the exception.</dd><dt>One expired version stops an imported key</dt><dd>After rotation, every material version must stay imported, or the whole key is unusable until you reimport it.</dd><dt>Rotation is not a new key</dt><dd>The key ID and ARN stay the same. Only the material inside changes.</dd><dt>Changing S3 default encryption only affects new objects</dt><dd>Existing objects keep their old key, so keep that key enabled.</dd><dt>S3 Lifecycle doesn't re-encrypt</dt><dd>It changes storage class or expires objects, nothing else.</dd><dt>Alternating users doubles the password's age</dt><dd>Each rotation changes one of two users. Rotate at half the maximum password age.</dd><dt>The two rotation strategies change passwords differently</dt><dd>With a single user, the login changes its own password. Alternating users relies on a separate superuser secret.</dd><dt>Encryption context is logged in plaintext</dt><dd>Use it for binding and audit, never to hold secrets.</dd><dt>You can't encrypt an existing RDS instance in place</dt><dd>Snapshot, copy encrypted, restore.</dd><dt>Object Lock governance mode can be bypassed</dt><dd>Only compliance mode stops everyone, root included.</dd><dt>SSE-C now starts blocked</dt><dd>New buckets since April 2026 refuse SSE-C writes until you unblock it.</dd><dt>Custom key stores are symmetric only</dt><dd>No asymmetric, HMAC, imported material, Multi-Region or automatic rotation.</dd></dl></div>
+<div class="tg"><h3>Infrastructure</h3><dl><dt>Security group changes don't kill live sessions</dt><dd>Tracked connections survive. Use a NACL to cut them immediately.</dd><dt>WAF doesn't attach to every API Gateway</dt><dd>REST APIs yes; HTTP APIs no. Put CloudFront with WAF in front instead.</dd><dt>A runbook with no role borrows yours</dt><dd>Without an assume role, SSM Automation runs with the permissions of whoever started it.</dd><dt>No input tags, no prompt-attack filtering</dt><dd>With InvokeModel, the prompt attack filter checks only user input wrapped in guardrail input tags.</dd><dt>A guardrail filters words, not actions</dt><dd>Excessive agency is fixed with least-privilege roles, user confirmation and return of control, not content filters.</dd></dl></div>
+<div class="tg"><h3>Detection</h3><dl><dt>Flow Logs have no payload</dt><dd>For packet contents you need Traffic Mirroring.</dd><dt>Throttled Lambda requests leave no log</dt><dd>Check the Throttles metric.</dd><dt>CloudTrail data events are off by default</dt><dd>S3 object-level and Lambda invoke activity must be enabled (and cost extra).</dd></dl></div>
+<div class="tg"><h3>Incident response</h3><dl><dt>Termination protection doesn't stop Auto Scaling</dt><dd>Unhealthy or scale-in instances are still terminated. Detach the instance from the ASG first.</dd><dt>create-image reboots by default</dt><dd>Without --no-reboot you lose memory and may alert the attacker.</dd><dt>An AMI already holds the EBS snapshots</dt><dd>One per attached EBS volume, but no RAM and no instance store data.</dd></dl></div>
+<div class="tg"><h3>Governance</h3><dl><dt>Delegate, don't centralize in management</dt><dd>Security services use a delegated administrator account.</dd><dt>A stack policy only works during stack updates</dt><dd>It doesn't stop stack deletion or changes made in the console or CLI.</dd><dt>A stack's service role works for everyone who can update it</dt><dd>They don't need iam:PassRole once the role is attached.</dd></dl></div>
+</section><section id="words"><header class="sh"><div><h2>Words to know</h2><p class="lede">Look here when a term stops you.</p></div></header>
+<dl class="gl"><div><dt>ABAC</dt><dd>Access by matching tags instead of listing resources</dd></div><div><dt>ASFF / OCSF</dt><dd>Two formats for findings: ASFF in Security Hub CSPM, OCSF in Security Lake and the new Security Hub</dd></div><div><dt>BYOK</dt><dd>Bring your own key: imported KMS key material</dd></div><div><dt>CSPM</dt><dd>Checking cloud settings against a security standard</dd></div><div><dt>Confused deputy</dt><dd>A trusted service is tricked into using its access for someone else</dd></div><div><dt>Data perimeter</dt><dd>Only trusted identities, trusted resources and expected networks</dd></div><div><dt>Delegated administrator</dt><dd>A member account that runs a security service for the whole organization</dd></div><div><dt>Drift</dt><dd>The real resource no longer matches its template, usually after a direct change</dd></div><div><dt>Envelope encryption</dt><dd>A data key encrypts the data; a KMS key encrypts the data key</dd></div><div><dt>IMDS</dt><dd>Where an EC2 instance gets its role credentials. IMDSv2 requires a session token</dd></div><div><dt>PassRole</dt><dd>Permission to hand an IAM role to an AWS service</dd></div><div><dt>Physical ID</dt><dd>The real AWS identifier of a stack resource. The logical ID is its name in the template</dd></div><div><dt>Role chaining</dt><dd>A role that assumes another role; sessions last 1 hour at most</dd></div><div><dt>SCP / RCP</dt><dd>Organization-wide ceilings on callers (SCP) and on resources (RCP)</dd></div><div><dt>SRT</dt><dd>Shield Response Team, for Shield Advanced customers</dd></div><div><dt>WORM</dt><dd>Write once, read many: data that can't be changed or deleted</dd></div><div><dt>XKS</dt><dd>External key store: KMS uses keys held outside AWS</dd></div></dl><p class="qt">Most content was checked against AWS documentation, pricing pages and What's New posts between December 12 and 23, 2026. Exam format and domain weights come from the official SCS-C03 exam guide. Prices change; check the pricing pages.</p></section></main></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+// Quick review
+const quick=$('quick');
+const setQ=()=>document.body.classList.toggle('q',quick.checked);
+quick.checked=load("scs-c03-quick",false)===true;setQ();
+quick.onchange=()=>{const a=[...document.querySelectorAll('.topic,section')].filter(x=>x.getBoundingClientRect().top<120).pop();const y=a&&a.getBoundingClientRect().top;setQ();save("scs-c03-quick",quick.checked);if(a&&scrollY>400)scrollBy(0,a.getBoundingClientRect().top-y)};
+
+// Open whatever a link points into
+const reveal=()=>{let e=location.hash.length>1&&$(location.hash.slice(1));const t=e;for(;e;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;if(t)t.scrollIntoView()};
+addEventListener('hashchange',reveal);if(location.hash)reveal();
+
+// Mark the current topic in the menu
+const links=new Map([...document.querySelectorAll('nav a')].map(a=>[a.hash.slice(1),a]));
+const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const a of links.values())a.classList.remove('on');links.get(e.target.id)?.classList.add('on');links.get(e.target.closest('section').id)?.classList.toggle('on',innerWidth<=1000||e.target.tagName==='SECTION')}},{rootMargin:'-15% 0px -80% 0px'});
+for(const e of document.querySelectorAll('main section,.topic'))seen.observe(e);
+
+// Copy buttons
+for(const b of document.querySelectorAll('.cbar button'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(b.dataset.c).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+
+// Keep page state when a new version loads
+const h=self.claude?.hot;
+if(typeof hotState==='object'){h?.snapshot?.(hotState.get);h?.ready?.(s=>{if(s)hotState.set(s)})}
+}
+</script>
+</body>
+</html>
