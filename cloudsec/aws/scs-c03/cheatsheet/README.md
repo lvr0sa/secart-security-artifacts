@@ -2,7 +2,7 @@
 
 A study guide and cheatsheet for the AWS Certified Security Specialty SCS-C03 exam. The six domains run from heaviest to lightest, with a line to remember per topic, decision tables, worked explanations and key points per domain. It includes KMS, IAM, SCP vs RCP, EC2 forensics and secret rotation, a glossary and exam traps. Black and white with a mint accent.
 
-- Version: 2.1.2
+- Version: 2.1.3
 - Facts as of: 2026-12-23
 - Kind: cheatsheet
 - Discipline: Cloud & platform security (covers Identity & access management 20%, Data protection & applied crypto 18%, Network security 18%, Detection engineering & monitoring 16%, Incident response & DFIR 14%, Governance, risk & compliance 14%)
